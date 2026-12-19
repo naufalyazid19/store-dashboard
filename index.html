@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIGER 2152 - DSR &amp; Inventory Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    html.dark body { background-color: #0f172a; color: #f1f5f9; }
+    html.dark aside, html.dark header, html.dark .card { background-color: #1e293b !important; border-color: #334155 !important; }
+    html.dark .subcard { background-color: #0f172a !important; border-color: #334155 !important; }
+    html.dark input, html.dark select { background-color: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #f8fafc !important; }
+    html.dark .text-slate-700 { color: #e2e8f0 !important; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #334155 !important; }
+    html.dark .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark .bg-slate-100 { background-color: #334155 !important; }
+    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+    .nav-active { background-color: #fff7ed; color: #ea580c; font-weight: 600; }
+    html.dark .nav-active { background-color: rgba(234, 88, 12, 0.16); color: #fb923c; }
+    /* Perbaikan kenyamanan sentuh & cegah zoom otomatis iOS */
+    input, select, button { touch-action: manipulation; }
+    @media (max-width: 640px) {
+      input, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- LANDING PAGE -->
+  <div id="landing-page" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 sm:py-12 bg-gradient-to-br from-slate-50 via-white to-orange-50">
+    <div class="max-w-4xl w-full text-center space-y-5 sm:space-y-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold tracking-wide">
+        <span class="w-2 h-2 rounded-full bg-orange-600"></span>
+        2152 - EIGER Store Pemuda Kebumen
+      </div>
+      <h1 class="text-2xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+        DSR &amp; Inventory <span class="text-orange-600">Analytics Portal</span>
+      </h1>
+      <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+        Unggah file <strong>Item DSR</strong> atau <strong>Inventory View by Bin</strong> (.xlsx / .csv) untuk melihat analisis Brutto, Target &amp; Achievement real-time, EAC Member, serta Detention Stock.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-2 sm:pt-4 text-left">
+        <!-- Upload Item DSR -->
+        <label class="card cursor-pointer group bg-white border-2 border-dashed border-orange-300 hover:border-orange-500 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center text-center">
+          <input id="landing-dsr-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl mb-3 sm:mb-4 group-hover:scale-105 transition">📊</div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Upload Item DSR</h2>
+          <p class="text-xs text-slate-500 mt-1 mb-4 sm:mb-5">Format Excel/CSV Item DSR Report</p>
+          <span class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 rounded-xl bg-orange-600 text-white text-sm font-semibold group-hover:bg-orange-700 transition">
+            Pilih File Item DSR
+          </span>
+        </label>
+
+        <!-- Upload Inventory -->
+        <label class="card cursor-pointer group bg-white border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center text-center">
+          <input id="landing-inv-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-2xl mb-3 sm:mb-4 group-hover:scale-105 transition">📦</div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Upload Inventory</h2>
+          <p class="text-xs text-slate-500 mt-1 mb-4 sm:mb-5">Format Excel/CSV View by Bin</p>
+          <span class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 rounded-xl bg-slate-800 text-white text-sm font-semibold group-hover:bg-slate-900 transition">
+            Pilih File Inventory
+          </span>
+        </label>
+      </div>
+
+      <div class="pt-2">
+        <button id="btn-enter-dashboard" class="py-2.5 px-4 text-sm font-medium text-slate-500 hover:text-orange-600 transition underline underline-offset-4">
+          Masuk ke Dashboard Kosong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SHELL -->
+  <div id="dashboard-app" class="hidden min-h-screen flex relative">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-30 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-72 max-w-[82vw] lg:w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col fixed lg:sticky top-0 left-0 h-dvh z-40 -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <div class="font-extrabold text-slate-900 text-base tracking-tight">EIGER <span class="text-orange-600">2152</span></div>
+          <div class="text-[11px] text-slate-500">Pemuda Kebumen</div>
+        </div>
+        <button id="btn-close-sidebar-mobile" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600 font-semibold">✕</button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
+        <!-- Sales Performance Dropdown -->
+        <div>
+          <button data-accordion="acc-sales" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-slate-100">
+            <span>📈 Sales Performance</span>
+            <span class="text-xs">▾</span>
+          </button>
+          <div id="acc-sales" class="mt-1 pl-2 space-y-1">
+            <button data-page="sales-analysis" class="nav-btn nav-active w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Sales Analysis</button>
+            <button data-page="omnichannel-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Omnichannel Analysis</button>
+            <button data-page="salesperson-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Sales Person Analysis</button>
+            <button data-page="eac-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">EAC Analysis</button>
+            <button data-page="upload-dsr" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Upload Item DSR</button>
+          </div>
+        </div>
+
+        <!-- Inventory Dropdown -->
+        <div>
+          <button data-accordion="acc-inv" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-slate-100">
+            <span>📦 Inventory</span>
+            <span class="text-xs">▾</span>
+          </button>
+          <div id="acc-inv" class="mt-1 pl-2 space-y-1">
+            <button data-page="inventory-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Inventory Analysis</button>
+            <button data-page="detention-stock" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Detention Stock</button>
+            <button data-page="upload-inv" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Upload Inventory</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="p-3 border-t border-slate-200 space-y-1.5">
+        <button id="btn-back-home" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 text-left flex items-center gap-2">
+          ← Kembali ke Homepage
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="btn-toggle-sidebar" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 shrink-0" title="Tampilkan / Sembunyikan Sidebar">
+            ☰
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-sm sm:text-lg font-bold text-slate-900 truncate">Sales Analysis (Brutto)</h1>
+            <p id="page-subtitle" class="text-[11px] text-slate-500 truncate">Belum ada file Item DSR yang diunggah</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-theme-toggle" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold whitespace-nowrap" title="Mode Gelap / Cerah">
+            🌙 Gelap
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-3.5 sm:p-6 space-y-5 sm:space-y-6 max-w-7xl w-full mx-auto">
+
+        <!-- PAGE 1: SALES ANALYSIS -->
+        <section id="page-sales-analysis" class="page-section space-y-5 sm:space-y-6">
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Target Sales Brutto</h2>
+              <p class="text-xs text-slate-500">Masukkan target untuk menghitung % Achievement dan Minus/Gap secara otomatis</p>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto">
+              <input id="input-target-sales" type="number" min="0" placeholder="Contoh: 150000000" class="w-full sm:w-52 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <div id="sales-target-badge" class="text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-center sm:text-left">Target belum diisi</div>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="sales-target-bar" class="h-full bg-orange-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs text-slate-500 font-medium">Sales Brutto (Core)</div>
+              <div id="kpi-gross" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 break-words">Rp 0</div>
+              <div id="kpi-target-gap" class="text-xs text-slate-500 mt-1">Minus: —</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs text-slate-500 font-medium">Basket Size (Brutto / Trx)</div>
+              <div id="kpi-basket" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 break-words">Rp 0</div>
+              <div id="kpi-trx" class="text-xs text-slate-500 mt-1">0 transaksi unik</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs text-slate-500 font-medium">UPT (Pcs / Trx)</div>
+              <div id="kpi-upt" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0,00</div>
+              <div id="kpi-qty" class="text-xs text-slate-500 mt-1">0 pcs terjual</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs text-slate-500 font-medium">Kontribusi Promo</div>
+              <div id="kpi-promo-pct" class="text-xl sm:text-2xl font-extrabold text-orange-600 mt-1">0,00%</div>
+              <div id="kpi-promo-val" class="text-xs text-slate-500 mt-1">Rp 0 dari Brutto</div>
+              <div id="kpi-promo-sales-pct" class="text-[11px] font-semibold text-slate-600 mt-1.5">Promo di Sales: 0,00% (0 trx)</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Sales Brutto per MC LVL 3</h3>
+              <div class="h-64"><canvas id="chart-mc3"></canvas></div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 MC LVL 3 (Berdasarkan Qty)</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200">
+                    <tr><th class="py-2 text-left">Kategori</th><th class="py-2 text-right">Qty</th><th class="py-2 text-right">% Share</th><th class="py-2 text-right">Brutto</th></tr>
+                  </thead>
+                  <tbody id="tbody-top5-mc3" class="divide-y divide-slate-100">
+                    <tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 MC LVL 4 (Berdasarkan Qty)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="text-xs text-slate-500 border-b border-slate-200">
+                  <tr><th class="py-2 text-left">MC LVL 3</th><th class="py-2 text-left">MC LVL 4</th><th class="py-2 text-right">Qty</th><th class="py-2 text-right">% Share</th><th class="py-2 text-right">Brutto</th></tr>
+                </thead>
+                <tbody id="tbody-top5-mc4" class="divide-y divide-slate-100">
+                  <tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Summary Promo &amp; Persentase Pengaruh</h3>
+              <span class="text-xs text-slate-500">Top promo berdasarkan % pengaruh sales brutto</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+              <div class="h-64"><canvas id="chart-promo-pie"></canvas></div>
+              <div id="promo-summary-list" class="space-y-2 text-sm">
+                <div class="py-6 text-center text-slate-400">Belum ada data promo.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 2: OMNICHANNEL -->
+        <section id="page-omnichannel-analysis" class="page-section hidden space-y-6">
+          <div id="omni-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Perbandingan Realisasi vs Target Omnichannel (Tanpa Walk In)</h3>
+            <div class="h-72"><canvas id="chart-omni"></canvas></div>
+          </div>
+        </section>
+
+        <!-- PAGE 3: SALES PERSON -->
+        <section id="page-salesperson-analysis" class="page-section hidden space-y-5 sm:space-y-6">
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Sales Brutto per Sales Person (Input Target Real-Time)</h3>
+
+            <!-- Mobile Card View (anti menumpuk di HP) -->
+            <div id="cards-sp-mobile" class="space-y-3 md:hidden">
+              <div class="py-6 text-center text-slate-400 text-sm">Belum ada data.</div>
+            </div>
+
+            <!-- Desktop/Tablet Table View -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-sm min-w-[780px]">
+                <thead class="text-xs text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 text-left">Sales Person</th>
+                    <th class="py-2.5 text-right">Brutto</th>
+                    <th class="py-2.5 text-right">Qty</th>
+                    <th class="py-2.5 text-right">Trx</th>
+                    <th class="py-2.5 text-right">UPT</th>
+                    <th class="py-2.5 text-right">Basket Size</th>
+                    <th class="py-2.5 text-right">Target (Rp)</th>
+                    <th class="py-2.5 text-right">% Achieve</th>
+                    <th class="py-2.5 text-right">Minus / Gap</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-sp" class="divide-y divide-slate-100">
+                  <tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Grafik Realisasi vs Target Sales Person</h3>
+            <div class="h-72"><canvas id="chart-sp"></canvas></div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: EAC ANALYSIS -->
+        <section id="page-eac-analysis" class="page-section hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500">Sales Brutto Member EAC</div>
+              <div id="eac-gross" class="text-2xl font-extrabold text-orange-600 mt-1">Rp 0</div>
+              <div id="eac-share" class="text-xs text-slate-500 mt-1">0% dari Total Brutto</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500">Transaksi Member EAC</div>
+              <div id="eac-trx" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="eac-penetration" class="text-xs text-slate-500 mt-1">Penetrasi: 0%</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500">Basket Size Member</div>
+              <div id="eac-basket" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
+              <div id="eac-upt" class="text-xs text-slate-500 mt-1">UPT: 0,00</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500">Sales Non-Member</div>
+              <div id="noneac-gross" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
+              <div id="noneac-trx" class="text-xs text-slate-500 mt-1">0 transaksi</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Proporsi Penjualan Member EAC vs Non-Member</h3>
+              <div class="h-64"><canvas id="chart-eac"></canvas></div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 Member EAC</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200">
+                    <tr><th class="py-2 text-left">Nama Member</th><th class="py-2 text-right">Trx</th><th class="py-2 text-right">Qty</th><th class="py-2 text-right">Brutto</th></tr>
+                  </thead>
+                  <tbody id="tbody-eac-top" class="divide-y divide-slate-100">
+                    <tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 MC LVL 3 Dibeli Member</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200">
+                    <tr><th class="py-2 text-left">MC LVL 3</th><th class="py-2 text-right">Qty</th><th class="py-2 text-right">% Share</th><th class="py-2 text-right">Brutto</th></tr>
+                  </thead>
+                  <tbody id="tbody-eac-mc3" class="divide-y divide-slate-100">
+                    <tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 MC LVL 4 Dibeli Member</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200">
+                    <tr><th class="py-2 text-left">MC LVL 4</th><th class="py-2 text-right">Qty</th><th class="py-2 text-right">% Share</th><th class="py-2 text-right">Brutto</th></tr>
+                  </thead>
+                  <tbody id="tbody-eac-mc4" class="divide-y divide-slate-100">
+                    <tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 5: UPLOAD DSR -->
+        <section id="page-upload-dsr" class="page-section hidden space-y-4">
+          <div class="card bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Upload Item DSR Baru</h2>
+            <p class="text-xs text-slate-500">Data lama otomatis dibersihkan sebelum menampilkan file baru.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <label class="cursor-pointer px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition">
+                Pilih File Item DSR (.xlsx / .csv)
+                <input id="dash-dsr-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+              <button id="btn-dsr-clear" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold hover:bg-slate-100 transition">
+                Kosongkan Data DSR
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 6: INVENTORY ANALYSIS -->
+        <section id="page-inventory-analysis" class="page-section hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500">Total SKU Varian (In Stock)</div>
+              <div id="inv-kpi-sku" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="inv-kpi-var-color" class="text-[11px] text-slate-500 mt-1">Generic + Warna: 0</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500">Total Artikel Generic (In Stock)</div>
+              <div id="inv-kpi-gen" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500">Total Qty Stock (Semua Artikel)</div>
+              <div id="inv-kpi-qty" class="text-2xl font-extrabold text-orange-600 mt-1">0 pcs</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Stock per Kategori MC LVL 3</h3>
+              <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200 sticky top-0 bg-white">
+                    <tr><th class="py-2 text-left">MC LVL 3</th><th class="py-2 text-right">SKU</th><th class="py-2 text-right">Qty</th></tr>
+                  </thead>
+                  <tbody id="tbody-inv-mc3" class="divide-y divide-slate-100">
+                    <tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Stock per Kategori MC LVL 4</h3>
+              <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200 sticky top-0 bg-white">
+                    <tr><th class="py-2 text-left">MC LVL 4</th><th class="py-2 text-right">SKU</th><th class="py-2 text-right">Qty</th></tr>
+                  </thead>
+                  <tbody id="tbody-inv-mc4" class="divide-y divide-slate-100">
+                    <tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 7: DETENTION STOCK -->
+        <section id="page-detention-stock" class="page-section hidden space-y-6">
+          <div class="text-xs text-slate-500 bg-orange-50 border border-orange-200 rounded-xl px-4 py-2.5">
+            Catatan: Artikel berawalan <strong>98</strong>, <strong>81</strong>, serta produk mengandung <strong>dacron</strong>, <strong>voucher</strong>, dan <strong>paperbag</strong> dikecualikan dari Detention Stock (tetap dihitung di Inventory Analysis).
+          </div>
+
+          <!-- Ringkasan Generic Code -->
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Ringkasan Generic Code (Detention Stock)</span>
+              <span id="det-gen-total" class="text-lg font-extrabold text-slate-900">0</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
+              <div class="subcard bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-500">Di Warehouse</div>
+                <div id="det-gen-wh" class="text-base font-extrabold text-slate-900 mt-0.5">0</div>
+              </div>
+              <div class="subcard bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-500">Di Display</div>
+                <div id="det-gen-disp" class="text-base font-extrabold text-emerald-600 mt-0.5">0</div>
+              </div>
+              <div class="subcard bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-[11px] text-slate-500">Belum Terdisplay</div>
+                <div id="det-gen-undisp" class="text-base font-extrabold text-orange-600 mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Persentase Display Generic</h3>
+              <span id="badge-gen-disp" class="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">0% Terdisplay</span>
+            </div>
+            <div class="h-64"><canvas id="chart-det-gen"></canvas></div>
+          </div>
+
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 id="det-table-title" class="text-sm font-bold text-slate-900">Daftar Barang Detention Stock (Generic)</h3>
+                <p id="det-table-subtitle" class="text-xs text-slate-500">Menampilkan 0 item</p>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                <select id="det-page-size" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
+                  <option value="10">10 / hal</option>
+                  <option value="20">20 / hal</option>
+                  <option value="50">50 / hal</option>
+                  <option value="100">100 / hal</option>
+                </select>
+                <input id="det-search" type="text" placeholder="Cari generic, nama, atau bin..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-56" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+              <table class="w-full text-sm min-w-[600px]">
+                <thead class="text-xs text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 text-left">#</th>
+                    <th class="py-2.5 text-left">Generic</th>
+                    <th class="py-2.5 text-left">Nama Produk</th>
+                    <th class="py-2.5 text-left">Kategori (MC LVL)</th>
+                    <th class="py-2.5 text-left">Bin Warehouse</th>
+                    <th class="py-2.5 text-right">Qty</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-detention" class="divide-y divide-slate-100">
+                  <tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 text-xs">
+              <span id="det-page-info" class="text-slate-500">Halaman 1 dari 1</span>
+              <div class="flex gap-2 w-full sm:w-auto">
+                <button id="det-prev-page" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 disabled:opacity-40" disabled>← Prev</button>
+                <button id="det-next-page" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 disabled:opacity-40" disabled>Next →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 8: UPLOAD INVENTORY -->
+        <section id="page-upload-inv" class="page-section hidden space-y-4">
+          <div class="card bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Upload Inventory Baru</h2>
+            <p class="text-xs text-slate-500">Gunakan file Excel/CSV Inventory View by Bin.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <label class="cursor-pointer px-5 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-900 transition">
+                Pilih File Inventory (.xlsx / .csv)
+                <input id="dash-inv-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+              <button id="btn-inv-clear" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold hover:bg-slate-100 transition">
+                Kosongkan Data Inventory
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Helpers ----------
+    const rp = (v) => 'Rp ' + Math.round(Number(v) || 0).toLocaleString('id-ID');
+    const num = (v) => (Number(v) || 0).toLocaleString('id-ID');
+    const toNum = (v) => {
+      if (typeof v === 'number') return isFinite(v) ? v : 0;
+      const s = String(v ?? '').replace(/[^\d.-]/g, '');
+      const n = parseFloat(s);
+      return isFinite(n) ? n : 0;
+    };
+    const showToast = (msg, ok = true) => {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white ${ok ? 'bg-slate-900' : 'bg-red-600'}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    };
+
+    // ---------- State ----------
+    const EMPTY_DSR = () => ({
+      gross: 0, promo: 0, promoSalesGross: 0, promoTrx: 0, qty: 0, trx: 0, period: '',
+      mc3: [], mc4: [], sp: [], promos: [],
+      omni: { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 },
+      eac: { gross: 0, qty: 0, trx: 0, nonGross: 0, nonTrx: 0, topMembers: [], mc3: [], mc4: [] }
+    });
+    let dsrState = EMPTY_DSR();
+    let invState = null;
+    let detPageSize = 10;
+    let detCurrentPage = 1;
+    let charts = {};
+
+    const getTargets = () => {
+      try { return JSON.parse(localStorage.getItem('eiger2152_targets') || '{}'); }
+      catch { return {}; }
+    };
+    const saveTargets = (t) => localStorage.setItem('eiger2152_targets', JSON.stringify(t));
+
+    // ---------- Theme ----------
+    const applyTheme = (mode) => {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) btn.textContent = isDark ? '☀️ Cerah' : '🌙 Gelap';
+      localStorage.setItem('eiger2152_theme', mode);
+    };
+    applyTheme(localStorage.getItem('eiger2152_theme') || 'light');
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    });
+
+    // ---------- Navigation ----------
+    const pageMeta = {
+      'sales-analysis': ['Sales Analysis (Brutto)', 'Ringkasan performa Brutto inti (tanpa Voucher & Paperbag)'],
+      'omnichannel-analysis': ['Omnichannel Analysis', 'Performa channel tanpa Walk In'],
+      'salesperson-analysis': ['Sales Person Analysis', 'Input target Brutto real-time per sales person'],
+      'eac-analysis': ['EAC Analysis', 'Performa penjualan member Eiger Adventure Club'],
+      'upload-dsr': ['Upload Item DSR', 'Unggah file Excel/CSV Item DSR Report'],
+      'inventory-analysis': ['Inventory Analysis', 'Ringkasan seluruh stok berdasarkan MC LVL 3 & 4'],
+      'detention-stock': ['Detention Stock', 'Filter barang belum terdisplay (tanpa 98, 81, dacron, voucher, paperbag)'],
+      'upload-inv': ['Upload Inventory', 'Unggah file Excel/CSV View by Bin']
+    };
+    const openPage = (page) => {
+      document.getElementById('landing-page').classList.add('hidden');
+      document.getElementById('dashboard-app').classList.remove('hidden');
+      document.querySelectorAll('.page-section').forEach((s) => s.classList.add('hidden'));
+      document.getElementById(`page-${page}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('nav-active', b.dataset.page === page));
+      const [t, sub] = pageMeta[page] || ['Dashboard', ''];
+      document.getElementById('page-title').textContent = t;
+      document.getElementById('page-subtitle').textContent = dsrState.period && page.includes('sales') ? dsrState.period : sub;
+      closeMobileSidebar();
+      if (page === 'sales-analysis') renderSales();
+      if (page === 'omnichannel-analysis') renderOmni();
+      if (page === 'salesperson-analysis') renderSalesPerson();
+      if (page === 'eac-analysis') renderEac();
+      if (page === 'inventory-analysis') renderInventory();
+      if (page === 'detention-stock') renderDetentionStock();
+    };
+    const isDesktop = () => window.innerWidth >= 1024;
+    const openMobileSidebar = () => {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.remove('hidden', '-translate-x-full');
+      bd?.classList.remove('hidden');
+    };
+    const closeMobileSidebar = () => {
+      if (isDesktop()) return;
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.add('-translate-x-full');
+      bd?.classList.add('hidden');
+    };
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => openPage(b.dataset.page)));
+    document.querySelectorAll('[data-accordion]').forEach((b) => {
+      b.addEventListener('click', () => document.getElementById(b.dataset.accordion)?.classList.toggle('hidden'));
+    });
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      if (isDesktop()) {
+        sb.classList.toggle('hidden');
+      } else {
+        const isClosed = sb.classList.contains('-translate-x-full');
+        if (isClosed) openMobileSidebar();
+        else closeMobileSidebar();
+      }
+    });
+    document.getElementById('btn-close-sidebar-mobile').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
+    window.addEventListener('resize', () => {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (isDesktop()) {
+        sb.classList.remove('-translate-x-full');
+        bd?.classList.add('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd?.classList.add('hidden');
+      }
+    });
+    document.getElementById('btn-back-home').addEventListener('click', () => {
+      closeMobileSidebar();
+      document.getElementById('dashboard-app').classList.add('hidden');
+      document.getElementById('landing-page').classList.remove('hidden');
+    });
+    document.getElementById('btn-enter-dashboard').addEventListener('click', () => openPage('sales-analysis'));
+
+    // ---------- Chart Helpers ----------
+    const destroyChart = (key) => { if (charts[key]) { charts[key].destroy(); delete charts[key]; } };
+
+    // ---------- DSR Parser ----------
+    const parseDSRFile = (file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          let hIdx = rows.findIndex((r) => r.some((c) => /order\s*no/i.test(String(c))) && r.some((c) => /gross\s*amount/i.test(String(c))));
+          if (hIdx < 0) hIdx = 6;
+          const headers = rows[hIdx].map((h) => String(h).trim().toLowerCase());
+          const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
+
+          const cOrder = col('order no');
+          const cInv = col('invoice no');
+          const cType = col('transaction type');
+          const cSku = col('sku code');
+          const cName = col('sku name');
+          const cL3 = col('category lv.3', 'category lv 3', 'lv.3');
+          const cL4 = col('category lv.4', 'category lv 4', 'lv.4');
+          const cQty = col('quantity');
+          const cSp = col('sales person');
+          const cGross = col('gross amount');
+          const cPromo = col('promotion value');
+          const cPromoName = headers.findIndex((h) => /^promotion\s*name$/i.test(h)) >= 0
+            ? headers.findIndex((h) => /^promotion\s*name$/i.test(h))
+            : col('promotion name', 'promo name');
+          const cCust = col('customer name');
+          const cPhone = col('customer phone');
+          let gross = 0, promo = 0, promoSalesGross = 0, qty = 0;
+          const trxSet = new Set();
+          const promoTrxSet = new Set();
+          const mc3Map = {}, mc4Map = {}, spMap = {}, promoMap = {};
+          const omni = { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 };
+          let eacGross = 0, eacQty = 0, nonGross = 0;
+          const eacTrx = new Set(), nonTrx = new Set(), memMap = {}, eacMc3 = {}, eacMc4 = {};
+
+          for (let i = hIdx + 1; i < rows.length; i++) {
+            const r = rows[i];
+            const orderNo = String(cOrder >= 0 ? r[cOrder] : '').trim();
+            if (!orderNo || /^total$/i.test(orderNo)) continue;
+            const invNo = String(cInv >= 0 ? r[cInv] : orderNo).trim() || orderNo;
+            const txType = String(cType >= 0 ? r[cType] : '').trim();
+            const skuName = String(cName >= 0 ? r[cName] : '').trim();
+            const l3 = String(cL3 >= 0 ? r[cL3] : 'LAINNYA').trim() || 'LAINNYA';
+            const l4 = String(cL4 >= 0 ? r[cL4] : 'LAINNYA').trim() || 'LAINNYA';
+            const q = toNum(cQty >= 0 ? r[cQty] : 0);
+            const g = toNum(cGross >= 0 ? r[cGross] : 0);
+            const p = toNum(cPromo >= 0 ? r[cPromo] : 0);
+            const rawPromoName = String(cPromoName >= 0 ? r[cPromoName] : '').trim();
+            const promoName = rawPromoName && !/^\d+([.,]\d+)?$/.test(rawPromoName) ? rawPromoName : '';
+            const sp = String(cSp >= 0 ? r[cSp] : 'UNKNOWN').trim() || 'UNKNOWN';
+            const cust = String(cCust >= 0 ? r[cCust] : '').trim();
+            const phone = String(cPhone >= 0 ? r[cPhone] : '').trim();
+
+            const isVoucher = /voucher/i.test(skuName) || /voucher/i.test(l4);
+            const isPaperbag = /paper\s*bag|paperbag/i.test(skuName);
+
+            if (isVoucher) omni['Eigerindo Voucher'] += g;
+            if (/endless/i.test(txType)) omni['Endless Aisle'] += g;
+            if (/tour|travel|easap/i.test(txType)) omni['Tour & Travel'] += g;
+            if (/tax/i.test(txType)) omni['Tax Invoice'] += g;
+
+            if (isVoucher || isPaperbag) continue;
+
+            gross += g; promo += p; qty += q;
+            trxSet.add(invNo);
+            if (p > 0) {
+              promoSalesGross += g;
+              promoTrxSet.add(invNo);
+              const pKey = promoName || 'Promo Tanpa Nama';
+              promoMap[pKey] = promoMap[pKey] || { name: pKey, val: 0, gross: 0, qty: 0, trx: new Set() };
+              promoMap[pKey].val += p;
+              promoMap[pKey].gross += g;
+              promoMap[pKey].qty += q;
+              promoMap[pKey].trx.add(invNo);
+            }
+
+            mc3Map[l3] = mc3Map[l3] || { name: l3, gross: 0, qty: 0 };
+            mc3Map[l3].gross += g; mc3Map[l3].qty += q;
+            mc4Map[`${l3}||${l4}`] = mc4Map[`${l3}||${l4}`] || { l3, l4, gross: 0, qty: 0 };
+            mc4Map[`${l3}||${l4}`].gross += g; mc4Map[`${l3}||${l4}`].qty += q;
+
+            spMap[sp] = spMap[sp] || { name: sp, gross: 0, qty: 0, trx: new Set() };
+            spMap[sp].gross += g; spMap[sp].qty += q; spMap[sp].trx.add(invNo);
+
+            const isMember = Boolean(cust || phone);
+            if (isMember) {
+              eacGross += g; eacQty += q; eacTrx.add(invNo);
+              const mk = cust || phone;
+              memMap[mk] = memMap[mk] || { name: mk, gross: 0, qty: 0, trx: new Set() };
+              memMap[mk].gross += g; memMap[mk].qty += q; memMap[mk].trx.add(invNo);
+              eacMc3[l3] = eacMc3[l3] || { name: l3, gross: 0, qty: 0 };
+              eacMc3[l3].gross += g; eacMc3[l3].qty += q;
+              eacMc4[l4] = eacMc4[l4] || { name: l4, gross: 0, qty: 0 };
+              eacMc4[l4].gross += g; eacMc4[l4].qty += q;
+            } else {
+              nonGross += g; nonTrx.add(invNo);
+            }
+          }
+
+          dsrState = {
+            gross, promo, promoSalesGross, promoTrx: promoTrxSet.size, qty, trx: trxSet.size, period: file.name,
+            mc3: Object.values(mc3Map).sort((a, b) => b.gross - a.gross),
+            mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
+            sp: Object.values(spMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.gross - a.gross),
+            promos: Object.values(promoMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.val - a.val),
+            omni,
+            eac: {
+              gross: eacGross, qty: eacQty, trx: eacTrx.size, nonGross, nonTrx: nonTrx.size,
+              topMembers: Object.values(memMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.gross - a.gross).slice(0, 5),
+              mc3: Object.values(eacMc3).sort((a, b) => b.qty - a.qty).slice(0, 5),
+              mc4: Object.values(eacMc4).sort((a, b) => b.qty - a.qty).slice(0, 5)
+            }
+          };
+          showToast(`Item DSR berhasil dimuat: ${file.name}`);
+          openPage('sales-analysis');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Item DSR.', false);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    // ---------- Inventory Parser ----------
+    const isDisplayBin = (bin, binType) => {
+      const b = String(bin || '').trim().toUpperCase();
+      if (/^S/.test(b) && !/^(SA-TR|SA-BO)/.test(b)) return true;
+      if (/^W/.test(b)) return false;
+      const txt = `${b} ${binType}`.toUpperCase();
+      return /DISPLAY|DISP|STORE|FLOOR|SALES|SHOW|GONDOLA|RAK|FRONT|WALL|MANNEQUIN|TABLE|\bDP\b/.test(txt);
+    };
+    const isExcludedDetentionBin = (bin, binType) => {
+      const txt = `${bin} ${binType}`.toUpperCase();
+      return /\b(SA-TR|SA-BO|RT|WX-DM)\b|IN[\s_-]*PROCESS|PACKING/.test(txt);
+    };
+    const parseInventoryFile = (file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          let hIdx = rows.findIndex((r) => r.some((c) => /sku|article|item/i.test(String(c))) && r.some((c) => /qty|stock|quantity/i.test(String(c))));
+          if (hIdx < 0) hIdx = 0;
+          const headers = rows[hIdx].map((h) => String(h).trim().toLowerCase());
+          const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
+
+          const cSku = col('sku', 'article no', 'material', 'item code');
+          const cGen = col('generic');
+          const cColor = col('color', 'colour', 'warna');
+          const cName = col('name', 'description', 'produk');
+          const cL3 = col('mc lvl 3', 'mc level 3', 'lv.3', 'lv 3', 'level 3', 'lvl 3', 'lvl3', 'cat 3');
+          const cL4 = col('mc lvl 4', 'mc level 4', 'lv.4', 'lv 4', 'level 4', 'lvl 4', 'lvl4', 'sub category', 'cat 4');
+          const cBin = col('bin', 'storage location', 'location', 'rack');
+          const cBinType = col('bin type', 'display status', 'status');
+          const cQty = col('qty', 'quantity', 'stock', 'on hand');
+
+          let totalQty = 0;
+          const varMap = {}, genMap = {}, varColorMap = {}, mc3Map = {}, mc4Map = {};
+
+          for (let i = hIdx + 1; i < rows.length; i++) {
+            const r = rows[i];
+            const sku = String(cSku >= 0 ? (r[cSku] ?? '') : '').trim();
+            if (!sku || /^total$/i.test(sku)) continue;
+            const gen = String(cGen >= 0 ? (r[cGen] ?? '') : '').trim() || sku.slice(0, 9);
+            const name = String(cName >= 0 ? (r[cName] ?? '') : sku).trim() || sku;
+            // Ambil kode warna dari kolom warna jika ada, atau fallback dari segmen nama/SKU
+            let color = cColor >= 0 ? String(r[cColor] ?? '').trim().toUpperCase() : '';
+            if (!color) {
+              const parts = name.split(',').map((s) => s.trim());
+              if (parts.length >= 2 && parts[1]) color = parts[1].toUpperCase();
+              else if (sku.length >= 11) color = sku.slice(9, 11).toUpperCase();
+              else color = 'NOS';
+            }
+            const genColorKey = `${gen}__${color}`;
+            const isArticleExcluded = /^(98|81)/.test(sku) || /^(98|81)/.test(gen) || /dacron|voucher|paper\s*bag|paperbag/i.test(name);
+            let l3 = cL3 >= 0 ? String(r[cL3] ?? '').trim() : '';
+            let l4 = cL4 >= 0 ? String(r[cL4] ?? '').trim() : '';
+            if (!l3 || /saleable\s*goods/i.test(l3)) l3 = 'LAINNYA';
+            if (!l4 || /saleable\s*goods/i.test(l4)) l4 = 'LAINNYA';
+
+            const bin = String(cBin >= 0 ? (r[cBin] ?? '') : 'WH').trim() || 'WH';
+            const binType = cBinType >= 0 ? String(r[cBinType] ?? '').trim() : '';
+            const qty = toNum(cQty >= 0 ? r[cQty] : 0);
+            const isDisp = isDisplayBin(bin, binType);
+            const isBinExcluded = isExcludedDetentionBin(bin, binType);
+            const isDetRow = !isArticleExcluded && !isBinExcluded;
+            totalQty += qty;
+
+            varColorMap[genColorKey] = varColorMap[genColorKey] || { qty: 0, detQty: 0 };
+            varColorMap[genColorKey].qty += qty;
+            if (isDetRow) varColorMap[genColorKey].detQty += qty;
+
+            varMap[sku] = varMap[sku] || { sku, gen, name, l3, l4, qty: 0, detQty: 0, bins: new Set(), detBins: new Set(), disp: false, hasDetRow: false };
+            varMap[sku].qty += qty;
+            varMap[sku].bins.add(bin);
+            if (isDetRow) {
+              varMap[sku].hasDetRow = true;
+              varMap[sku].detQty += qty;
+              varMap[sku].detBins.add(bin);
+              if (isDisp) varMap[sku].disp = true;
+            }
+
+            genMap[gen] = genMap[gen] || { sku: gen, gen, name, l3, l4, qty: 0, detQty: 0, bins: new Set(), detBins: new Set(), disp: false, hasDetRow: false };
+            genMap[gen].qty += qty;
+            genMap[gen].bins.add(bin);
+            if (isDetRow) {
+              genMap[gen].hasDetRow = true;
+              genMap[gen].detQty += qty;
+              genMap[gen].detBins.add(bin);
+              if (isDisp) genMap[gen].disp = true;
+            }
+          }
+
+          Object.values(varMap).forEach((v) => {
+            mc3Map[v.l3] = mc3Map[v.l3] || { name: v.l3, sku: 0, qty: 0 };
+            mc3Map[v.l3].sku++; mc3Map[v.l3].qty += v.qty;
+            mc4Map[v.l4] = mc4Map[v.l4] || { name: v.l4, sku: 0, qty: 0 };
+            mc4Map[v.l4].sku++; mc4Map[v.l4].qty += v.qty;
+          });
+
+          const vars = Object.values(varMap).map((v) => ({ ...v, bins: Array.from(v.detBins.size ? v.detBins : v.bins).join(', ') }));
+          const gens = Object.values(genMap).map((g) => ({ ...g, bins: Array.from(g.detBins.size ? g.detBins : g.bins).join(', ') }));
+
+          const varsInStock = vars.filter((x) => x.qty > 0);
+          const gensInStock = gens.filter((x) => x.qty > 0);
+          const varColorInStock = Object.values(varColorMap).filter((x) => x.qty > 0).length;
+          const varsDet = vars.filter((x) => x.hasDetRow && x.detQty > 0);
+          const gensDet = gens.filter((x) => x.hasDetRow && x.detQty > 0);
+          const varColorDet = Object.values(varColorMap).filter((x) => x.detQty > 0).length;
+
+          const varDisplayedItems = varsDet.filter((x) => x.disp);
+          const genDisplayedItems = gensDet.filter((x) => x.disp);
+          const varUndisplayedItems = varsDet.filter((x) => !x.disp).sort((a, b) => b.detQty - a.detQty);
+          const genUndisplayedItems = gensDet.filter((x) => !x.disp).sort((a, b) => b.detQty - a.detQty);
+          const varWarehouseItems = varsDet.filter((x) => Array.from(x.detBins).some((b) => /^W/i.test(b)));
+          const genWarehouseItems = gensDet.filter((x) => Array.from(x.detBins).some((b) => /^W/i.test(b)));
+          const varWarehouseCount = varWarehouseItems.length;
+          const genWarehouseCount = genWarehouseItems.length;
+          // Varian yang berada di warehouse (W) tetapi belum ada di selling area (S)
+          const varDetentionOnlyItems = varWarehouseItems
+            .filter((x) => !x.disp)
+            .sort((a, b) => b.detQty - a.detQty);
+
+          invState = {
+            totalSku: varsInStock.length,
+            totalGen: gensInStock.length,
+            totalVarColor: varColorInStock,
+            detTotalSku: varsDet.length,
+            detTotalGen: gensDet.length,
+            detTotalVarColor: varColorDet,
+            varWarehouseCount,
+            genWarehouseCount,
+            varDetentionCount: varDetentionOnlyItems.length,
+            totalQty,
+            mc3: Object.values(mc3Map).sort((a, b) => b.qty - a.qty),
+            mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
+            varDisplayed: varDisplayedItems.length,
+            genDisplayed: genDisplayedItems.length,
+            varUndisplayed: varUndisplayedItems.length,
+            genUndisplayed: genUndisplayedItems.length,
+            varDisplayedQty: varDisplayedItems.reduce((s, x) => s + x.detQty, 0),
+            genDisplayedQty: genDisplayedItems.reduce((s, x) => s + x.detQty, 0),
+            varUndisplayedQty: varUndisplayedItems.reduce((s, x) => s + x.detQty, 0),
+            genUndisplayedQty: genUndisplayedItems.reduce((s, x) => s + x.detQty, 0),
+            varItems: varUndisplayedItems.map((x) => ({ ...x, qty: x.detQty })),
+            varDetentionItems: varDetentionOnlyItems.map((x) => ({ ...x, qty: x.detQty })),
+            genItems: genUndisplayedItems.map((x) => ({ ...x, qty: x.detQty }))
+          };
+          showToast(`Inventory berhasil dimuat: ${file.name}`);
+          openPage('inventory-analysis');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Inventory.', false);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    // ---------- Render Sales ----------
+    const renderSales = () => {
+      const d = dsrState;
+      document.getElementById('kpi-gross').textContent = rp(d.gross);
+      document.getElementById('kpi-basket').textContent = rp(d.trx ? d.gross / d.trx : 0);
+      document.getElementById('kpi-trx').textContent = `${num(d.trx)} transaksi unik`;
+      document.getElementById('kpi-upt').textContent = (d.trx ? d.qty / d.trx : 0).toFixed(2).replace('.', ',');
+      document.getElementById('kpi-qty').textContent = `${num(d.qty)} pcs terjual`;
+      const pPct = d.gross ? (d.promo / d.gross) * 100 : 0;
+      document.getElementById('kpi-promo-pct').textContent = `${pPct.toFixed(2).replace('.', ',')}%`;
+      document.getElementById('kpi-promo-val').textContent = `${rp(d.promo)} dari Brutto`;
+      const pSalesPct = d.gross ? (d.promoSalesGross / d.gross) * 100 : 0;
+      const pSalesEl = document.getElementById('kpi-promo-sales-pct');
+      if (pSalesEl) {
+        pSalesEl.textContent = `Promo di Sales: ${pSalesPct.toFixed(2).replace('.', ',')}% (${num(d.promoTrx)} trx)`;
+      }
+
+      const targets = getTargets();
+      const tVal = toNum(targets.sales);
+      const inp = document.getElementById('input-target-sales');
+      if (document.activeElement !== inp) inp.value = tVal || '';
+      if (tVal > 0) {
+        const ach = (d.gross / tVal) * 100;
+        const gap = d.gross - tVal;
+        document.getElementById('sales-target-bar').style.width = `${Math.min(100, ach)}%`;
+        document.getElementById('sales-target-badge').textContent = `Achieve ${ach.toFixed(1)}% (${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))})`;
+        document.getElementById('kpi-target-gap').textContent = `${gap >= 0 ? 'Surplus' : 'Minus'}: ${rp(Math.abs(gap))}`;
+      } else {
+        document.getElementById('sales-target-bar').style.width = '0%';
+        document.getElementById('sales-target-badge').textContent = 'Target belum diisi';
+        document.getElementById('kpi-target-gap').textContent = 'Minus: —';
+      }
+
+      const top3 = [...d.mc3].sort((a, b) => b.qty - a.qty).slice(0, 5);
+      document.getElementById('tbody-top5-mc3').innerHTML = top3.length ? top3.map((x) => `
+        <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.qty)}</td>
+        <td class="py-2 text-right">${d.qty ? ((x.qty / d.qty) * 100).toFixed(1) : 0}%</td>
+        <td class="py-2 text-right font-semibold">${rp(x.gross)}</td></tr>`).join('') : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
+
+      const top4 = d.mc4.slice(0, 5);
+      document.getElementById('tbody-top5-mc4').innerHTML = top4.length ? top4.map((x) => `
+        <tr><td class="py-2 text-slate-500">${x.l3}</td><td class="py-2 font-medium">${x.l4}</td>
+        <td class="py-2 text-right">${num(x.qty)}</td>
+        <td class="py-2 text-right">${d.qty ? ((x.qty / d.qty) * 100).toFixed(1) : 0}%</td>
+        <td class="py-2 text-right font-semibold">${rp(x.gross)}</td></tr>`).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
+
+      const promoList = d.promos || [];
+      const promoBox = document.getElementById('promo-summary-list');
+      destroyChart('promoPie');
+      if (promoBox) {
+        if (!promoList.length) {
+          promoBox.innerHTML = '<div class="py-6 text-center text-slate-400">Belum ada data promo.</div>';
+          charts.promoPie = new Chart(document.getElementById('chart-promo-pie'), {
+            type: 'doughnut',
+            data: { labels: ['Belum ada promo'], datasets: [{ data: [1], backgroundColor: ['#e2e8f0'] }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+          });
+        } else {
+          const topPromos = promoList.slice(0, 6);
+          const otherPromos = promoList.slice(6);
+          const chartItems = otherPromos.length
+            ? [...topPromos, {
+                name: 'Lainnya',
+                val: otherPromos.reduce((s, x) => s + x.val, 0),
+                gross: otherPromos.reduce((s, x) => s + x.gross, 0)
+              }]
+            : topPromos;
+          const chartLabels = chartItems.map((x) => x.name);
+          const palette = ['#ea580c', '#f97316', '#fb923c', '#0f172a', '#475569', '#0d9488', '#94a3b8'];
+
+          charts.promoPie = new Chart(document.getElementById('chart-promo-pie'), {
+            type: 'doughnut',
+            data: {
+              labels: chartLabels,
+              datasets: [{
+                label: 'Nama Promo',
+                data: chartItems.map((x) => d.gross ? Number(((x.gross / d.gross) * 100).toFixed(2)) : 0),
+                backgroundColor: chartItems.map((_, idx) => palette[idx % palette.length])
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    generateLabels: (chart) => {
+                      const ds = chart.data.datasets[0];
+                      return chartLabels.map((label, i) => ({
+                        text: label,
+                        fillStyle: ds.backgroundColor[i],
+                        strokeStyle: ds.backgroundColor[i],
+                        hidden: !chart.getDataVisibility(i),
+                        index: i
+                      }));
+                    }
+                  }
+                },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => items[0]?.label || '',
+                    label: (ctx) => {
+                      const item = chartItems[ctx.dataIndex];
+                      const sharePromo = d.promo ? ((item.val / d.promo) * 100).toFixed(1) : '0.0';
+                      return `Pengaruh sales: ${ctx.parsed}% (${sharePromo}% share promo)`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+
+          promoBox.innerHTML = chartItems.map((pr, idx) => {
+            const shareSales = d.gross ? (pr.gross / d.gross) * 100 : 0;
+            const sharePromo = d.promo ? (pr.val / d.promo) * 100 : 0;
+            return `<div class="subcard flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${palette[idx % palette.length]}"></span>
+                <span class="font-medium text-slate-800 truncate">${pr.name}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-bold text-orange-600">${shareSales.toFixed(1)}% sales</div>
+                <div class="text-[11px] text-slate-500">${sharePromo.toFixed(1)}% share</div>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      destroyChart('mc3');
+      charts.mc3 = new Chart(document.getElementById('chart-mc3'), {
+        type: 'bar',
+        data: { labels: d.mc3.map((x) => x.name), datasets: [{ label: 'Brutto (Rp)', data: d.mc3.map((x) => x.gross), backgroundColor: '#ea580c', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    };
+    document.getElementById('input-target-sales').addEventListener('input', (e) => {
+      const t = getTargets(); t.sales = toNum(e.target.value); saveTargets(t); renderSales();
+    });
+
+    // ---------- Render Omni ----------
+    const updateOmniChart = () => {
+      const targets = getTargets().omni || {};
+      const chs = Object.keys(dsrState.omni);
+      destroyChart('omni');
+      charts.omni = new Chart(document.getElementById('chart-omni'), {
+        type: 'bar',
+        data: {
+          labels: chs,
+          datasets: [
+            { label: 'Realisasi Brutto', data: chs.map((c) => dsrState.omni[c] || 0), backgroundColor: '#ea580c', borderRadius: 6 },
+            { label: 'Target Brutto', data: chs.map((c) => toNum(targets[c])), backgroundColor: '#cbd5e1', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    };
+    const renderOmni = () => {
+      const targets = getTargets().omni || {};
+      const container = document.getElementById('omni-cards');
+      container.innerHTML = Object.entries(dsrState.omni).map(([ch, val]) => {
+        const t = toNum(targets[ch]);
+        const ach = t > 0 ? (val / t) * 100 : 0;
+        const gap = val - t;
+        return `<div class="card bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="text-xs font-semibold text-slate-500">${ch}</div>
+          <div class="text-xl font-extrabold text-slate-900">${rp(val)}</div>
+          <input data-omni="${ch}" type="number" min="0" value="${t || ''}" placeholder="Target Rp..." class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+          <div class="flex justify-between text-[11px] font-semibold">
+            <span data-omni-ach="${ch}" class="text-orange-600">${t > 0 ? `Achieve ${ach.toFixed(1)}%` : 'Achieve: —'}</span>
+            <span data-omni-gap="${ch}" class="${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}">${t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : 'Minus: —'}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div data-omni-bar="${ch}" class="h-full bg-orange-600" style="width:${Math.min(100, ach)}%"></div></div>
+        </div>`;
+      }).join('');
+      container.querySelectorAll('[data-omni]').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const ch = e.target.dataset.omni;
+          const all = getTargets(); all.omni = all.omni || {}; all.omni[ch] = toNum(e.target.value); saveTargets(all);
+          const val = dsrState.omni[ch] || 0;
+          const t = all.omni[ch];
+          const ach = t > 0 ? (val / t) * 100 : 0;
+          const gap = val - t;
+          container.querySelector(`[data-omni-ach="${ch}"]`).textContent = t > 0 ? `Achieve ${ach.toFixed(1)}%` : 'Achieve: —';
+          const gapEl = container.querySelector(`[data-omni-gap="${ch}"]`);
+          gapEl.textContent = t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : 'Minus: —';
+          gapEl.className = gap >= 0 ? 'text-emerald-600' : 'text-red-500';
+          container.querySelector(`[data-omni-bar="${ch}"]`).style.width = `${Math.min(100, ach)}%`;
+          updateOmniChart();
+        });
+      });
+      updateOmniChart();
+    };
+
+    // ---------- Render Sales Person ----------
+    const updateSPChart = () => {
+      const targets = getTargets().sp || {};
+      destroyChart('sp');
+      charts.sp = new Chart(document.getElementById('chart-sp'), {
+        type: 'bar',
+        data: {
+          labels: dsrState.sp.map((x) => x.name),
+          datasets: [
+            { label: 'Realisasi Brutto', data: dsrState.sp.map((x) => x.gross), backgroundColor: '#ea580c', borderRadius: 6 },
+            { label: 'Target Brutto', data: dsrState.sp.map((x) => toNum(targets[x.name])), backgroundColor: '#cbd5e1', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    };
+    const renderSalesPerson = () => {
+      const targets = getTargets().sp || {};
+      const tbody = document.getElementById('tbody-sp');
+      const mobileBox = document.getElementById('cards-sp-mobile');
+      if (!dsrState.sp.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
+        if (mobileBox) mobileBox.innerHTML = '<div class="py-6 text-center text-slate-400 text-sm">Belum ada data.</div>';
+        updateSPChart(); return;
+      }
+      tbody.innerHTML = dsrState.sp.map((x) => {
+        const t = toNum(targets[x.name]);
+        const ach = t > 0 ? (x.gross / t) * 100 : 0;
+        const gap = x.gross - t;
+        return `<tr>
+          <td class="py-2.5 font-semibold">${x.name}</td>
+          <td class="py-2.5 text-right font-semibold">${rp(x.gross)}</td>
+          <td class="py-2.5 text-right">${num(x.qty)}</td>
+          <td class="py-2.5 text-right">${num(x.trx)}</td>
+          <td class="py-2.5 text-right">${(x.trx ? x.qty / x.trx : 0).toFixed(2)}</td>
+          <td class="py-2.5 text-right">${rp(x.trx ? x.gross / x.trx : 0)}</td>
+          <td class="py-2.5 text-right"><input data-sp="${x.name}" type="number" min="0" value="${t || ''}" placeholder="0" class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right" /></td>
+          <td data-sp-ach="${x.name}" class="py-2.5 text-right font-semibold text-orange-600">${t > 0 ? `${ach.toFixed(1)}%` : '—'}</td>
+          <td data-sp-gap="${x.name}" class="py-2.5 text-right font-semibold ${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}">${t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : '—'}</td>
+        </tr>`;
+      }).join('');
+
+      if (mobileBox) {
+        mobileBox.innerHTML = dsrState.sp.map((x) => {
+          const t = toNum(targets[x.name]);
+          const ach = t > 0 ? (x.gross / t) * 100 : 0;
+          const gap = x.gross - t;
+          const upt = (x.trx ? x.qty / x.trx : 0).toFixed(2);
+          const basket = rp(x.trx ? x.gross / x.trx : 0);
+          return `<div class="subcard bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-slate-900 text-sm leading-snug">${x.name}</div>
+              <div class="text-sm font-extrabold text-orange-600 whitespace-nowrap">${rp(x.gross)}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center bg-white/70 rounded-xl p-2 border border-slate-200/70">
+              <div><div class="text-[10px] text-slate-500">Qty / Trx</div><div class="text-xs font-bold">${num(x.qty)} / ${num(x.trx)}</div></div>
+              <div><div class="text-[10px] text-slate-500">UPT</div><div class="text-xs font-bold">${upt}</div></div>
+              <div><div class="text-[10px] text-slate-500">Basket</div><div class="text-xs font-bold truncate">${basket}</div></div>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-medium text-slate-500">Target Brutto (Rp)</label>
+              <input data-sp="${x.name}" type="number" min="0" value="${t || ''}" placeholder="Masukkan target..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="flex items-center justify-between text-xs font-semibold pt-0.5">
+              <span data-sp-ach="${x.name}" class="text-orange-600">${t > 0 ? `Achieve ${ach.toFixed(1)}%` : 'Achieve: —'}</span>
+              <span data-sp-gap="${x.name}" class="${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}">${t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : 'Minus: —'}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      const bindSpInputs = (root) => {
+        if (!root) return;
+        root.querySelectorAll('[data-sp]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const nm = e.target.dataset.sp;
+            const all = getTargets(); all.sp = all.sp || {}; all.sp[nm] = toNum(e.target.value); saveTargets(all);
+            const item = dsrState.sp.find((s) => s.name === nm);
+            const t = all.sp[nm];
+            const ach = t > 0 ? (item.gross / t) * 100 : 0;
+            const gap = item.gross - t;
+            document.querySelectorAll(`[data-sp-ach="${nm}"]`).forEach((el) => {
+              el.textContent = t > 0 ? `${ach.toFixed(1)}%` : '—';
+            });
+            document.querySelectorAll(`[data-sp-gap="${nm}"]`).forEach((el) => {
+              el.textContent = t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : '—';
+              el.className = `${el.closest('tr') ? 'py-2.5 text-right ' : ''}font-semibold ${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}`;
+            });
+            document.querySelectorAll(`input[data-sp="${nm}"]`).forEach((other) => {
+              if (other !== e.target) other.value = e.target.value;
+            });
+            updateSPChart();
+          });
+        });
+      };
+      bindSpInputs(tbody);
+      bindSpInputs(mobileBox);
+      updateSPChart();
+    };
+
+    // ---------- Render EAC ----------
+    const renderEac = () => {
+      const e = dsrState.eac;
+      const tot = dsrState.gross || 0;
+      document.getElementById('eac-gross').textContent = rp(e.gross);
+      document.getElementById('eac-share').textContent = `${tot ? ((e.gross / tot) * 100).toFixed(1) : 0}% dari Total Brutto`;
+      document.getElementById('eac-trx').textContent = num(e.trx);
+      document.getElementById('eac-penetration').textContent = `Penetrasi: ${dsrState.trx ? ((e.trx / dsrState.trx) * 100).toFixed(1) : 0}%`;
+      document.getElementById('eac-basket').textContent = rp(e.trx ? e.gross / e.trx : 0);
+      document.getElementById('eac-upt').textContent = `UPT: ${(e.trx ? e.qty / e.trx : 0).toFixed(2)}`;
+      document.getElementById('noneac-gross').textContent = rp(e.nonGross);
+      document.getElementById('noneac-trx').textContent = `${num(e.nonTrx)} transaksi`;
+
+      document.getElementById('tbody-eac-top').innerHTML = e.topMembers.length ? e.topMembers.map((m) => `
+        <tr><td class="py-2 font-medium">${m.name}</td><td class="py-2 text-right">${num(m.trx)}</td>
+        <td class="py-2 text-right">${num(m.qty)}</td><td class="py-2 text-right font-semibold">${rp(m.gross)}</td></tr>`).join('') : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
+
+      document.getElementById('tbody-eac-mc3').innerHTML = e.mc3.length ? e.mc3.map((m) => `
+        <tr><td class="py-2 font-medium">${m.name}</td><td class="py-2 text-right">${num(m.qty)}</td>
+        <td class="py-2 text-right">${e.qty ? ((m.qty / e.qty) * 100).toFixed(1) : 0}%</td>
+        <td class="py-2 text-right font-semibold">${rp(m.gross)}</td></tr>`).join('') : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
+
+      document.getElementById('tbody-eac-mc4').innerHTML = e.mc4.length ? e.mc4.map((m) => `
+        <tr><td class="py-2 font-medium">${m.name}</td><td class="py-2 text-right">${num(m.qty)}</td>
+        <td class="py-2 text-right">${e.qty ? ((m.qty / e.qty) * 100).toFixed(1) : 0}%</td>
+        <td class="py-2 text-right font-semibold">${rp(m.gross)}</td></tr>`).join('') : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
+
+      destroyChart('eac');
+      charts.eac = new Chart(document.getElementById('chart-eac'), {
+        type: 'doughnut',
+        data: { labels: ['Member EAC', 'Non-Member'], datasets: [{ data: [e.gross, e.nonGross], backgroundColor: ['#ea580c', '#cbd5e1'] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    };
+
+    // ---------- Render Inventory ----------
+    const renderInventory = () => {
+      if (!invState) return;
+      document.getElementById('inv-kpi-sku').textContent = num(invState.totalSku);
+      document.getElementById('inv-kpi-var-color').textContent = `Generic + Warna: ${num(invState.totalVarColor ?? 0)}`;
+      document.getElementById('inv-kpi-gen').textContent = num(invState.totalGen);
+      document.getElementById('inv-kpi-qty').textContent = `${num(invState.totalQty)} pcs`;
+      document.getElementById('tbody-inv-mc3').innerHTML = invState.mc3.map((x) => `
+        <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
+      document.getElementById('tbody-inv-mc4').innerHTML = invState.mc4.map((x) => `
+        <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
+    };
+
+    // ---------- Render Detention Stock ----------
+    const renderDetentionStock = () => {
+      document.getElementById('det-table-title').textContent = 'Daftar Barang Detention Stock (Generic)';
+      if (!invState) return;
+
+      const d = invState;
+      const genTotalPool = d.genDisplayed + d.genItems.length;
+
+      document.getElementById('det-gen-total').textContent = num(d.detTotalGen ?? genTotalPool);
+      document.getElementById('det-gen-wh').textContent = num(d.genWarehouseCount ?? 0);
+      document.getElementById('det-gen-disp').textContent = num(d.genDisplayed);
+      document.getElementById('det-gen-undisp').textContent = num(d.genUndisplayed ?? d.genItems.length);
+
+      const genDispPct = genTotalPool ? (d.genDisplayed / genTotalPool) * 100 : 0;
+      document.getElementById('badge-gen-disp').textContent = `${genDispPct.toFixed(1)}% Terdisplay (${num(d.genDisplayed)}/${num(genTotalPool)})`;
+
+      destroyChart('detGen');
+      charts.detGen = new Chart(document.getElementById('chart-det-gen'), {
+        type: 'doughnut',
+        data: { labels: ['Terdisplay', 'Belum Terdisplay'], datasets: [{ data: [d.genDisplayed, d.genItems.length], backgroundColor: ['#ea580c', '#cbd5e1'] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      destroyChart('detVar');
+
+      const q = (document.getElementById('det-search')?.value || '').trim().toLowerCase();
+      const list = d.genItems.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.l3} ${x.l4}`.toLowerCase().includes(q));
+      const totalPages = Math.max(1, Math.ceil(list.length / detPageSize));
+      if (detCurrentPage > totalPages) detCurrentPage = totalPages;
+      if (detCurrentPage < 1) detCurrentPage = 1;
+      const startIdx = (detCurrentPage - 1) * detPageSize;
+      const pageItems = list.slice(startIdx, startIdx + detPageSize);
+
+      document.getElementById('det-table-subtitle').textContent = list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} item` : 'Menampilkan 0 item';
+      document.getElementById('det-page-info').textContent = `Halaman ${detCurrentPage} dari ${totalPages}`;
+      document.getElementById('det-prev-page').disabled = detCurrentPage <= 1;
+      document.getElementById('det-next-page').disabled = detCurrentPage >= totalPages;
+
+      document.getElementById('tbody-detention').innerHTML = pageItems.length ? pageItems.map((x, i) => `
+        <tr><td class="py-2 text-slate-400">${startIdx + i + 1}</td><td class="py-2 font-mono text-xs">${x.gen || x.sku}</td>
+        <td class="py-2 font-medium">${x.name}</td><td class="py-2 text-xs text-slate-500">${x.l3} / ${x.l4}</td>
+        <td class="py-2 text-xs font-mono">${x.bins}</td><td class="py-2 text-right font-semibold">${num(x.qty)} pcs</td></tr>`).join('')
+        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada item detention yang cocok.</td></tr>';
+    };
+
+    // ---------- Event Bindings ----------
+    ['landing-dsr-input', 'dash-dsr-input'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', (e) => { if (e.target.files[0]) parseDSRFile(e.target.files[0]); e.target.value = ''; });
+    });
+    ['landing-inv-input', 'dash-inv-input'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', (e) => { if (e.target.files[0]) parseInventoryFile(e.target.files[0]); e.target.value = ''; });
+    });
+    document.getElementById('btn-dsr-clear')?.addEventListener('click', () => { dsrState = EMPTY_DSR(); renderSales(); showToast('Data DSR dikosongkan.'); });
+    document.getElementById('btn-inv-clear')?.addEventListener('click', () => {
+      invState = null;
+      ['det-gen-total', 'det-gen-wh', 'det-gen-disp', 'det-gen-undisp'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '0';
+      });
+      document.getElementById('inv-kpi-sku').textContent = '0';
+      const varColorKpi = document.getElementById('inv-kpi-var-color');
+      if (varColorKpi) varColorKpi.textContent = 'Generic + Warna: 0';
+      document.getElementById('inv-kpi-gen').textContent = '0';
+      document.getElementById('inv-kpi-qty').textContent = '0 pcs';
+      document.getElementById('tbody-inv-mc3').innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
+      document.getElementById('tbody-inv-mc4').innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
+      document.getElementById('tbody-detention').innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
+      showToast('Data Inventory dikosongkan.');
+    });
+    document.getElementById('det-search')?.addEventListener('input', () => { detCurrentPage = 1; renderDetentionStock(); });
+    document.getElementById('det-page-size')?.addEventListener('change', (e) => { detPageSize = Number(e.target.value) || 10; detCurrentPage = 1; renderDetentionStock(); });
+    document.getElementById('det-prev-page')?.addEventListener('click', () => { if (detCurrentPage > 1) { detCurrentPage--; renderDetentionStock(); } });
+    document.getElementById('det-next-page')?.addEventListener('click', () => { detCurrentPage++; renderDetentionStock(); });
+  </script>
+</body>
+</html>
