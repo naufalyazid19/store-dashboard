@@ -43,7 +43,7 @@
     <div class="max-w-4xl w-full text-center space-y-5 sm:space-y-6">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold tracking-wide">
         <span class="w-2 h-2 rounded-full bg-orange-600"></span>
-        2152 - EIGER Store Pemuda Kebumen
+        <span id="landing-store-label">2152 - EIGER Store Pemuda Kebumen</span>
       </div>
       <h1 class="text-2xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
         DSR &amp; Inventory <span class="text-orange-600">Analytics Portal</span>
@@ -93,8 +93,8 @@
     <aside id="sidebar" class="w-72 max-w-[82vw] lg:w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col fixed lg:sticky top-0 left-0 h-dvh z-40 -translate-x-full lg:translate-x-0 transition-transform duration-200">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <div class="font-extrabold text-slate-900 text-base tracking-tight">EIGER <span class="text-orange-600">2152</span></div>
-          <div class="text-[11px] text-slate-500">Pemuda Kebumen</div>
+          <div id="sidebar-brand-code" class="font-extrabold text-slate-900 text-base tracking-tight">EIGER <span class="text-orange-600">2152</span></div>
+          <div id="sidebar-store-name" class="text-[11px] text-slate-500">Pemuda Kebumen</div>
         </div>
         <button id="btn-close-sidebar-mobile" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600 font-semibold">✕</button>
       </div>
@@ -555,8 +555,10 @@
     };
 
     // ---------- State ----------
+    const DEFAULT_STORE = { code: '2152', name: 'Pemuda Kebumen', full: '2152 - EIGER Store Pemuda Kebumen' };
     const EMPTY_DSR = () => ({
       gross: 0, promo: 0, promoSalesGross: 0, promoTrx: 0, qty: 0, trx: 0, period: '',
+      store: { ...DEFAULT_STORE },
       mc3: [], mc4: [], sp: [], promos: [],
       omni: { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 },
       eac: { gross: 0, qty: 0, trx: 0, nonGross: 0, nonTrx: 0, topMembers: [], mc3: [], mc4: [] }
@@ -602,11 +604,18 @@
       document.getElementById('dashboard-app').classList.remove('hidden');
       document.querySelectorAll('.page-section').forEach((s) => s.classList.add('hidden'));
       document.getElementById(`page-${page}`)?.classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('nav-active', b.dataset.page === page));
-      const [t, sub] = pageMeta[page] || ['Dashboard', ''];
-      document.getElementById('page-title').textContent = t;
-      document.getElementById('page-subtitle').textContent = dsrState.period && page.includes('sales') ? dsrState.period : sub;
-      closeMobileSidebar();
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('nav-active', btn.dataset.page === page);
+      });
+      const meta = pageMeta[page] || ['Dashboard', ''];
+      document.getElementById('page-title').textContent = meta[0];
+      document.getElementById('page-subtitle').textContent = meta[1];
+
+      // Tutup drawer sidebar di layar mobile setelah memilih menu
+      if (window.innerWidth < 1024) {
+        setSidebarOpen(false);
+      }
+
       if (page === 'sales-analysis') renderSales();
       if (page === 'omnichannel-analysis') renderOmni();
       if (page === 'salesperson-analysis') renderSalesPerson();
@@ -614,58 +623,75 @@
       if (page === 'inventory-analysis') renderInventory();
       if (page === 'detention-stock') renderDetentionStock();
     };
-    const isDesktop = () => window.innerWidth >= 1024;
-    const openMobileSidebar = () => {
-      const sb = document.getElementById('sidebar');
-      const bd = document.getElementById('sidebar-backdrop');
-      sb.classList.remove('hidden', '-translate-x-full');
-      bd?.classList.remove('hidden');
-    };
-    const closeMobileSidebar = () => {
-      if (isDesktop()) return;
-      const sb = document.getElementById('sidebar');
-      const bd = document.getElementById('sidebar-backdrop');
-      sb.classList.add('-translate-x-full');
-      bd?.classList.add('hidden');
-    };
-    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => openPage(b.dataset.page)));
-    document.querySelectorAll('[data-accordion]').forEach((b) => {
-      b.addEventListener('click', () => document.getElementById(b.dataset.accordion)?.classList.toggle('hidden'));
-    });
-    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
-      const sb = document.getElementById('sidebar');
-      if (isDesktop()) {
-        sb.classList.toggle('hidden');
-      } else {
-        const isClosed = sb.classList.contains('-translate-x-full');
-        if (isClosed) openMobileSidebar();
-        else closeMobileSidebar();
+    const destroyChart = (key) => {
+      if (charts[key]) {
+        charts[key].destroy();
+        delete charts[key];
       }
-    });
-    document.getElementById('btn-close-sidebar-mobile').addEventListener('click', closeMobileSidebar);
-    document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
-    window.addEventListener('resize', () => {
-      const sb = document.getElementById('sidebar');
-      const bd = document.getElementById('sidebar-backdrop');
-      if (isDesktop()) {
-        sb.classList.remove('-translate-x-full');
-        bd?.classList.add('hidden');
-      } else {
-        sb.classList.add('-translate-x-full');
-        bd?.classList.add('hidden');
-      }
-    });
-    document.getElementById('btn-back-home').addEventListener('click', () => {
-      closeMobileSidebar();
-      document.getElementById('dashboard-app').classList.add('hidden');
-      document.getElementById('landing-page').classList.remove('hidden');
-    });
-    document.getElementById('btn-enter-dashboard').addEventListener('click', () => openPage('sales-analysis'));
+    };
+    const applyStoreIdentity = (store) => {
+      const info = store || DEFAULT_STORE;
+      const code = String(info.code || DEFAULT_STORE.code).trim();
+      const name = String(info.name || DEFAULT_STORE.name).trim();
+      const full = String(info.full || `${code} - ${name}`).trim();
 
-    // ---------- Chart Helpers ----------
-    const destroyChart = (key) => { if (charts[key]) { charts[key].destroy(); delete charts[key]; } };
+      const landingEl = document.getElementById('landing-store-label');
+      if (landingEl) landingEl.textContent = full;
+
+      const brandEl = document.getElementById('sidebar-brand-code');
+      if (brandEl) brandEl.innerHTML = `EIGER <span class="text-orange-600">${code}</span>`;
+
+      const storeEl = document.getElementById('sidebar-store-name');
+      if (storeEl) storeEl.textContent = name;
+
+      document.title = `EIGER ${code} - DSR & Inventory Analytics`;
+    };
+    applyStoreIdentity(DEFAULT_STORE);
 
     // ---------- DSR Parser ----------
+    const extractStoreFromDSR = (rows, hIdx, headers, fileName) => {
+      const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
+      const cStoreCode = col('store code', 'outlet code', 'site code', 'branch code');
+      const cStoreName = col('store name', 'outlet name', 'site name', 'store', 'outlet', 'location');
+
+      for (let i = hIdx + 1; i < Math.min(rows.length, hIdx + 300); i++) {
+        const r = rows[i] || [];
+        const codeVal = cStoreCode >= 0 ? String(r[cStoreCode] ?? '').trim() : '';
+        const nameVal = cStoreName >= 0 ? String(r[cStoreName] ?? '').trim() : '';
+        if (codeVal || nameVal) {
+          const code = codeVal || (nameVal.match(/\b\d{3,5}\b/)?.[0] || DEFAULT_STORE.code);
+          const cleanName = (nameVal || codeVal).replace(/^(eiger\s*store\s*)/i, '').trim();
+          return {
+            code,
+            name: cleanName || DEFAULT_STORE.name,
+            full: nameVal ? (codeVal && !nameVal.includes(codeVal) ? `${codeVal} - ${nameVal}` : nameVal) : `${code} - EIGER Store`
+          };
+        }
+      }
+
+      for (let i = 0; i < Math.min(rows.length, hIdx + 1); i++) {
+        const line = (rows[i] || []).map((c) => String(c ?? '').trim()).filter(Boolean).join(' ').trim();
+        if (!line || /item\s*dsr|report|period|date|order\s*no/i.test(line)) continue;
+        const m = line.match(/(\b\d{3,5}\b)\s*[-–—:]\s*(.+)/);
+        if (m) {
+          const code = m[1].trim();
+          const name = m[2].replace(/^(eiger\s*store\s*)/i, '').trim();
+          return { code, name, full: line };
+        }
+        if (/eiger|store|outlet|cabang/i.test(line)) {
+          const code = line.match(/\b\d{3,5}\b/)?.[0] || DEFAULT_STORE.code;
+          const name = line.replace(/\b\d{3,5}\b\s*[-–—:]?\s*/g, '').replace(/^(eiger\s*store\s*)/i, '').trim() || line;
+          return { code, name, full: line };
+        }
+      }
+
+      const fileMatch = String(fileName || '').match(/(\b\d{3,5}\b)\s*[-_\s]+([a-zA-Z\s]+)/);
+      if (fileMatch) {
+        return { code: fileMatch[1], name: fileMatch[2].trim(), full: `${fileMatch[1]} - ${fileMatch[2].trim()}` };
+      }
+      return { ...DEFAULT_STORE };
+    };
+
     const parseDSRFile = (file) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -675,6 +701,7 @@
           let hIdx = rows.findIndex((r) => r.some((c) => /order\s*no/i.test(String(c))) && r.some((c) => /gross\s*amount/i.test(String(c))));
           if (hIdx < 0) hIdx = 6;
           const headers = rows[hIdx].map((h) => String(h).trim().toLowerCase());
+          const storeInfo = extractStoreFromDSR(rows, hIdx, headers, file.name);
           const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
 
           const cOrder = col('order no');
@@ -767,6 +794,7 @@
 
           dsrState = {
             gross, promo, promoSalesGross, promoTrx: promoTrxSet.size, qty, trx: trxSet.size, period: file.name,
+            store: storeInfo,
             mc3: Object.values(mc3Map).sort((a, b) => b.gross - a.gross),
             mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
             sp: Object.values(spMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.gross - a.gross),
@@ -779,6 +807,7 @@
               mc4: Object.values(eacMc4).sort((a, b) => b.qty - a.qty).slice(0, 5)
             }
           };
+          applyStoreIdentity(storeInfo);
           showToast(`Item DSR berhasil dimuat: ${file.name}`);
           openPage('sales-analysis');
         } catch (err) {
@@ -1332,13 +1361,78 @@
     };
 
     // ---------- Event Bindings ----------
+    const setSidebarOpen = (open) => {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar) return;
+      if (window.innerWidth < 1024) {
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop?.classList.toggle('hidden', !open);
+      } else {
+        sidebar.classList.toggle('hidden', !open);
+        backdrop?.classList.add('hidden');
+      }
+    };
+    let sidebarVisible = true;
+    document.getElementById('btn-toggle-sidebar')?.addEventListener('click', () => {
+      if (window.innerWidth < 1024) {
+        const isClosed = document.getElementById('sidebar')?.classList.contains('-translate-x-full');
+        setSidebarOpen(Boolean(isClosed));
+      } else {
+        sidebarVisible = !sidebarVisible;
+        setSidebarOpen(sidebarVisible);
+      }
+    });
+    document.getElementById('btn-close-sidebar-mobile')?.addEventListener('click', () => setSidebarOpen(false));
+    document.getElementById('sidebar-backdrop')?.addEventListener('click', () => setSidebarOpen(false));
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        document.getElementById('sidebar')?.classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+        document.getElementById('sidebar')?.classList.toggle('hidden', !sidebarVisible);
+      } else {
+        document.getElementById('sidebar')?.classList.remove('hidden');
+        document.getElementById('sidebar')?.classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('[data-accordion]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.accordion);
+        target?.classList.toggle('hidden');
+      });
+    });
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openPage(btn.dataset.page));
+    });
+    document.getElementById('btn-enter-dashboard')?.addEventListener('click', () => openPage('sales-analysis'));
+    document.getElementById('btn-back-home')?.addEventListener('click', () => {
+      document.getElementById('dashboard-app').classList.add('hidden');
+      document.getElementById('landing-page').classList.remove('hidden');
+      setSidebarOpen(false);
+    });
+
     ['landing-dsr-input', 'dash-dsr-input'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('change', (e) => { if (e.target.files[0]) parseDSRFile(e.target.files[0]); e.target.value = ''; });
+      document.getElementById(id)?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) parseDSRFile(file);
+        e.target.value = '';
+      });
     });
     ['landing-inv-input', 'dash-inv-input'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('change', (e) => { if (e.target.files[0]) parseInventoryFile(e.target.files[0]); e.target.value = ''; });
+      document.getElementById(id)?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) parseInventoryFile(file);
+        e.target.value = '';
+      });
     });
-    document.getElementById('btn-dsr-clear')?.addEventListener('click', () => { dsrState = EMPTY_DSR(); renderSales(); showToast('Data DSR dikosongkan.'); });
+    document.getElementById('btn-dsr-clear')?.addEventListener('click', () => {
+      dsrState = EMPTY_DSR();
+      applyStoreIdentity(DEFAULT_STORE);
+      renderSales();
+      showToast('Data DSR dikosongkan.');
+    });
     document.getElementById('btn-inv-clear')?.addEventListener('click', () => {
       invState = null;
       ['det-gen-total', 'det-gen-wh', 'det-gen-disp', 'det-gen-undisp'].forEach((id) => {
