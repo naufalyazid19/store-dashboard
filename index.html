@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -171,6 +173,21 @@
             </div>
           </div>
 
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Filter Tanggal</h2>
+              <p id="sales-date-info" class="text-xs text-slate-500">Menampilkan semua tanggal dari file Item DSR</p>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+              <input id="sales-date-start" type="date" class="w-full sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <span class="text-xs text-slate-400 text-center hidden sm:inline">s/d</span>
+              <input id="sales-date-end" type="date" class="w-full sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <button id="btn-sales-date-reset" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition whitespace-nowrap">
+                Reset
+              </button>
+            </div>
+          </div>
+
           <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
             <div id="sales-target-bar" class="h-full bg-orange-600 transition-all duration-300" style="width: 0%"></div>
           </div>
@@ -235,25 +252,27 @@
 
           <div class="card bg-white border border-slate-200 rounded-2xl p-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
-              <h3 class="text-sm font-bold text-slate-900">Summary Promo &amp; Persentase Pengaruh</h3>
-              <span class="text-xs text-slate-500">Top promo berdasarkan % pengaruh sales brutto</span>
+              <h3 class="text-sm font-bold text-slate-900">Tren Penjualan Harian (Brutto)</h3>
+              <span class="text-xs text-slate-500">Grafik titik per tanggal transaksi</span>
             </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-              <div class="h-64"><canvas id="chart-promo-pie"></canvas></div>
-              <div id="promo-summary-list" class="space-y-2 text-sm">
-                <div class="py-6 text-center text-slate-400">Belum ada data promo.</div>
+            <div class="h-64"><canvas id="chart-daily-sales"></canvas></div>
+          </div>
+
+          <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Jam Teramai &amp; Terbanyak Transaksi</h3>
+                <span class="text-xs text-slate-500">Distribusi transaksi unik per jam (mengikuti filter tanggal)</span>
               </div>
+              <span id="badge-peak-hour" class="text-xs font-bold px-3 py-1.5 rounded-full bg-orange-100 text-orange-700 self-start sm:self-auto">Jam Puncak: —</span>
             </div>
+            <div class="h-64"><canvas id="chart-hourly-trx"></canvas></div>
           </div>
         </section>
 
         <!-- PAGE 2: OMNICHANNEL -->
         <section id="page-omnichannel-analysis" class="page-section hidden space-y-6">
           <div id="omni-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-          <div class="card bg-white border border-slate-200 rounded-2xl p-5">
-            <h3 class="text-sm font-bold text-slate-900 mb-3">Perbandingan Realisasi vs Target Omnichannel (Tanpa Walk In)</h3>
-            <div class="h-72"><canvas id="chart-omni"></canvas></div>
-          </div>
         </section>
 
         <!-- PAGE 3: SALES PERSON -->
@@ -506,7 +525,7 @@
                 <thead class="text-xs text-slate-500 border-b border-slate-200">
                   <tr>
                     <th class="py-2 text-left">#</th>
-                    <th class="py-2 text-left">Generic</th>
+                    <th id="det-col-code" class="py-2 text-left">Generic</th>
                     <th class="py-2 text-left">Nama Produk</th>
                     <th class="py-2 text-left">Kategori (MC LVL)</th>
                     <th class="py-2 text-left">Bin Warehouse</th>
@@ -586,6 +605,9 @@
                 <p id="disc-table-subtitle" class="text-xs text-slate-500">Menampilkan 0 item</p>
               </div>
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                <button id="btn-disc-pdf" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition whitespace-nowrap flex items-center justify-center gap-1.5">
+                  📄 Unduh PDF
+                </button>
                 <select id="disc-page-size" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
                   <option value="10">10 / hal</option>
                   <option value="20">20 / hal</option>
@@ -660,17 +682,21 @@
     const EMPTY_DSR = () => ({
       gross: 0, promo: 0, promoSalesGross: 0, promoTrx: 0, qty: 0, trx: 0, period: '',
       store: { ...DEFAULT_STORE },
-      mc3: [], mc4: [], sp: [], promos: [],
+      mc3: [], mc4: [], sp: [], promos: [], daily: [], hourly: [],
       omni: { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 },
       eac: { gross: 0, qty: 0, trx: 0, nonGross: 0, nonTrx: 0, topMembers: [], mc3: [], mc4: [] }
     });
     let dsrState = EMPTY_DSR();
+    let dsrRows = [];
+    let dsrMeta = { store: { ...DEFAULT_STORE }, period: '', minDate: '', maxDate: '' };
     let invState = null;
     let discState = null;
+    let detMode = 'gen';
     let detPageSize = 10;
     let detCurrentPage = 1;
     let discPageSize = 10;
     let discCurrentPage = 1;
+    let lastDiscFiltered = [];
     let charts = {};
 
     const saveCache = (key, data) => {
@@ -818,6 +844,174 @@
       return { ...DEFAULT_STORE };
     };
 
+    const normalizeDsrDate = (val) => {
+      if (val === null || val === undefined || val === '') return '';
+      if (typeof val === 'number' && val > 20000 && val < 80000) {
+        const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+      }
+      const s = String(val).trim();
+      if (!s) return '';
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+      return '';
+    };
+
+    const normalizeDsrHour = (val) => {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'number' && isFinite(val)) {
+        const frac = val >= 1 ? (val % 1) : val;
+        if (frac > 0 && frac < 1) {
+          const totalMinutes = Math.round(frac * 24 * 60);
+          return Math.floor(totalMinutes / 60) % 24;
+        }
+        return null;
+      }
+      const s = String(val).trim();
+      const timeMatch = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?/i);
+      if (timeMatch) {
+        let h = parseInt(timeMatch[1], 10);
+        const mer = (timeMatch[3] || '').toLowerCase();
+        if (mer === 'pm' && h < 12) h += 12;
+        if (mer === 'am' && h === 12) h = 0;
+        if (h >= 0 && h <= 23) return h;
+      }
+      return null;
+    };
+
+    const aggregateDSR = (rows, startDate = '', endDate = '') => {
+      let gross = 0, promo = 0, promoSalesGross = 0, qty = 0;
+      const trxSet = new Set();
+      const promoTrxSet = new Set();
+      const mc3Map = {}, mc4Map = {}, spMap = {}, promoMap = {}, dailyMap = {}, hourlyMap = {};
+      let sharedGross = 0, sharedQty = 0;
+      const sharedTrxSet = new Set();
+      const sharedTypes = new Set();
+      const omni = { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 };
+      let eacGross = 0, eacQty = 0, nonGross = 0;
+      const eacTrx = new Set(), nonTrx = new Set(), memMap = {}, eacMc3 = {}, eacMc4 = {};
+
+      for (const row of rows) {
+        if (startDate && (!row.date || row.date < startDate)) continue;
+        if (endDate && (!row.date || row.date > endDate)) continue;
+
+        const { invNo, txType, l3, l4, q, g, p, promoName, sp, cust, phone, isVoucher, isPaperbag } = row;
+        if (isVoucher) omni['Eigerindo Voucher'] += g;
+        if (/endless/i.test(txType)) omni['Endless Aisle'] += g;
+        if (/tour|travel|easap/i.test(txType)) omni['Tour & Travel'] += g;
+        if (/tax/i.test(txType)) omni['Tax Invoice'] += g;
+
+        if (isVoucher || isPaperbag) continue;
+
+        gross += g; promo += p; qty += q;
+        trxSet.add(invNo);
+        if (row.date) {
+          dailyMap[row.date] = dailyMap[row.date] || { date: row.date, gross: 0, qty: 0, trx: new Set() };
+          dailyMap[row.date].gross += g;
+          dailyMap[row.date].qty += q;
+          dailyMap[row.date].trx.add(invNo);
+        }
+        if (row.hour !== null && row.hour !== undefined) {
+          const hKey = row.hour;
+          hourlyMap[hKey] = hourlyMap[hKey] || { hour: hKey, gross: 0, qty: 0, trx: new Set() };
+          hourlyMap[hKey].gross += g;
+          hourlyMap[hKey].qty += q;
+          hourlyMap[hKey].trx.add(invNo);
+        }
+        if (p > 0) {
+          promoSalesGross += g;
+          promoTrxSet.add(invNo);
+          const pKey = promoName || 'Promo Tanpa Nama';
+          promoMap[pKey] = promoMap[pKey] || { name: pKey, val: 0, gross: 0, qty: 0, trx: new Set() };
+          promoMap[pKey].val += p;
+          promoMap[pKey].gross += g;
+          promoMap[pKey].qty += q;
+          promoMap[pKey].trx.add(invNo);
+        }
+
+        mc3Map[l3] = mc3Map[l3] || { name: l3, gross: 0, qty: 0 };
+        mc3Map[l3].gross += g; mc3Map[l3].qty += q;
+        mc4Map[`${l3}||${l4}`] = mc4Map[`${l3}||${l4}`] || { l3, l4, gross: 0, qty: 0 };
+        mc4Map[`${l3}||${l4}`].gross += g; mc4Map[`${l3}||${l4}`].qty += q;
+
+        const isWalkIn = /walk\s*in/i.test(txType) || !txType;
+        if (isWalkIn) {
+          spMap[sp] = spMap[sp] || { name: sp, gross: 0, qty: 0, trx: new Set() };
+          spMap[sp].gross += g; spMap[sp].qty += q; spMap[sp].trx.add(invNo);
+        } else {
+          sharedGross += g;
+          sharedQty += q;
+          sharedTrxSet.add(invNo);
+          sharedTypes.add(txType);
+        }
+
+        const isMember = Boolean(cust || phone);
+        if (isMember) {
+          eacGross += g;
+          eacQty += q;
+          eacTrx.add(invNo);
+          const mKey = cust || phone;
+          memMap[mKey] = memMap[mKey] || { name: cust || phone, gross: 0, qty: 0, trx: new Set() };
+          memMap[mKey].gross += g;
+          memMap[mKey].qty += q;
+          memMap[mKey].trx.add(invNo);
+          eacMc3[l3] = eacMc3[l3] || { name: l3, gross: 0, qty: 0 };
+          eacMc3[l3].gross += g;
+          eacMc3[l3].qty += q;
+          eacMc4[l4] = eacMc4[l4] || { name: l4, gross: 0, qty: 0 };
+          eacMc4[l4].gross += g;
+          eacMc4[l4].qty += q;
+        } else {
+          nonGross += g;
+          nonTrx.add(invNo);
+        }
+      }
+
+      const spCount = Object.keys(spMap).length;
+      const sharedPerSpGross = spCount > 0 ? sharedGross / spCount : 0;
+      const spList = Object.values(spMap)
+        .map((x) => ({
+          name: x.name,
+          gross: x.gross + sharedPerSpGross,
+          qty: x.qty,
+          trx: x.trx.size,
+          walkInGross: x.gross,
+          sharedGross: sharedPerSpGross
+        }))
+        .sort((a, b) => b.gross - a.gross);
+
+      return {
+        gross, promo, promoSalesGross, promoTrx: promoTrxSet.size, qty, trx: trxSet.size,
+        period: dsrMeta.period,
+        store: dsrMeta.store,
+        mc3: Object.values(mc3Map).sort((a, b) => b.gross - a.gross),
+        mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
+        sp: spList,
+        spShared: {
+          gross: sharedGross,
+          qty: sharedQty,
+          trx: sharedTrxSet.size,
+          perSpGross: sharedPerSpGross,
+          count: spCount,
+          types: Array.from(sharedTypes)
+        },
+        promos: Object.values(promoMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.val - a.val),
+        daily: Object.values(dailyMap).map((x) => ({ date: x.date, gross: x.gross, qty: x.qty, trx: x.trx.size })).sort((a, b) => a.date.localeCompare(b.date)),
+        hourly: Object.values(hourlyMap).map((x) => ({ hour: x.hour, label: `${String(x.hour).padStart(2, '0')}:00`, gross: x.gross, qty: x.qty, trx: x.trx.size })).sort((a, b) => a.hour - b.hour),
+        omni,
+        eac: {
+          gross: eacGross, qty: eacQty, trx: eacTrx.size, nonGross, nonTrx: nonTrx.size,
+          topMembers: Object.values(memMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.gross - a.gross).slice(0, 5),
+          mc3: Object.values(eacMc3).sort((a, b) => b.qty - a.qty).slice(0, 5),
+          mc4: Object.values(eacMc4).sort((a, b) => b.qty - a.qty).slice(0, 5)
+        }
+      };
+    };
+
     const parseDSRFile = (file) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -832,6 +1026,8 @@
 
           const cOrder = col('order no');
           const cInv = col('invoice no');
+          const cDate = col('order date', 'invoice date', 'transaction date', 'tx date', 'date', 'tanggal', 'tgl');
+          const cTime = col('transaction time', 'order time', 'invoice time', 'time', 'jam', 'waktu');
           const cType = col('transaction type');
           const cSku = col('sku code');
           const cName = col('sku name');
@@ -846,22 +1042,18 @@
             : col('promotion name', 'promo name');
           const cCust = col('customer name');
           const cPhone = col('customer phone');
-          let gross = 0, promo = 0, promoSalesGross = 0, qty = 0;
-          const trxSet = new Set();
-          const promoTrxSet = new Set();
-          const mc3Map = {}, mc4Map = {}, spMap = {}, promoMap = {};
-          let sharedGross = 0, sharedQty = 0;
-          const sharedTrxSet = new Set();
-          const sharedTypes = new Set();
-          const omni = { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 };
-          let eacGross = 0, eacQty = 0, nonGross = 0;
-          const eacTrx = new Set(), nonTrx = new Set(), memMap = {}, eacMc3 = {}, eacMc4 = {};
+
+          const parsedRows = [];
+          const dateSet = new Set();
 
           for (let i = hIdx + 1; i < rows.length; i++) {
             const r = rows[i];
             const orderNo = String(cOrder >= 0 ? r[cOrder] : '').trim();
             if (!orderNo || /^total$/i.test(orderNo)) continue;
             const invNo = String(cInv >= 0 ? r[cInv] : orderNo).trim() || orderNo;
+            const date = cDate >= 0 ? normalizeDsrDate(r[cDate]) : '';
+            if (date) dateSet.add(date);
+            const hour = (cTime >= 0 ? normalizeDsrHour(r[cTime]) : null) ?? (cDate >= 0 ? normalizeDsrHour(r[cDate]) : null);
             const txType = String(cType >= 0 ? r[cType] : '').trim();
             const skuName = String(cName >= 0 ? r[cName] : '').trim();
             const l3 = String(cL3 >= 0 ? r[cL3] : 'LAINNYA').trim() || 'LAINNYA';
@@ -874,104 +1066,27 @@
             const sp = String(cSp >= 0 ? r[cSp] : 'UNKNOWN').trim() || 'UNKNOWN';
             const cust = String(cCust >= 0 ? r[cCust] : '').trim();
             const phone = String(cPhone >= 0 ? r[cPhone] : '').trim();
-
             const isVoucher = /voucher/i.test(skuName) || /voucher/i.test(l4);
             const isPaperbag = /paper\s*bag|paperbag/i.test(skuName);
 
-            if (isVoucher) omni['Eigerindo Voucher'] += g;
-            if (/endless/i.test(txType)) omni['Endless Aisle'] += g;
-            if (/tour|travel|easap/i.test(txType)) omni['Tour & Travel'] += g;
-            if (/tax/i.test(txType)) omni['Tax Invoice'] += g;
-
-            if (isVoucher || isPaperbag) continue;
-
-            gross += g; promo += p; qty += q;
-            trxSet.add(invNo);
-            if (p > 0) {
-              promoSalesGross += g;
-              promoTrxSet.add(invNo);
-              const pKey = promoName || 'Promo Tanpa Nama';
-              promoMap[pKey] = promoMap[pKey] || { name: pKey, val: 0, gross: 0, qty: 0, trx: new Set() };
-              promoMap[pKey].val += p;
-              promoMap[pKey].gross += g;
-              promoMap[pKey].qty += q;
-              promoMap[pKey].trx.add(invNo);
-            }
-
-            mc3Map[l3] = mc3Map[l3] || { name: l3, gross: 0, qty: 0 };
-            mc3Map[l3].gross += g; mc3Map[l3].qty += q;
-            mc4Map[`${l3}||${l4}`] = mc4Map[`${l3}||${l4}`] || { l3, l4, gross: 0, qty: 0 };
-            mc4Map[`${l3}||${l4}`].gross += g; mc4Map[`${l3}||${l4}`].qty += q;
-
-            const isWalkIn = /walk\s*in/i.test(txType) || !txType;
-            if (isWalkIn) {
-              spMap[sp] = spMap[sp] || { name: sp, gross: 0, qty: 0, trx: new Set() };
-              spMap[sp].gross += g; spMap[sp].qty += q; spMap[sp].trx.add(invNo);
-            } else {
-              sharedGross += g;
-              sharedQty += q;
-              sharedTrxSet.add(invNo);
-              sharedTypes.add(txType);
-            }
-
-            const isMember = Boolean(cust || phone);
-            if (isMember) {
-              eacGross += g;
-              eacQty += q;
-              eacTrx.add(invNo);
-              const mKey = cust || phone;
-              memMap[mKey] = memMap[mKey] || { name: cust || phone, gross: 0, qty: 0, trx: new Set() };
-              memMap[mKey].gross += g;
-              memMap[mKey].qty += q;
-              memMap[mKey].trx.add(invNo);
-              eacMc3[l3] = eacMc3[l3] || { name: l3, gross: 0, qty: 0 };
-              eacMc3[l3].gross += g;
-              eacMc3[l3].qty += q;
-              eacMc4[l4] = eacMc4[l4] || { name: l4, gross: 0, qty: 0 };
-              eacMc4[l4].gross += g;
-              eacMc4[l4].qty += q;
-            } else {
-              nonGross += g;
-              nonTrx.add(invNo);
-            }
+            parsedRows.push({ invNo, date, hour, txType, l3, l4, q, g, p, promoName, sp, cust, phone, isVoucher, isPaperbag });
           }
 
-          const spCount = Object.keys(spMap).length;
-          const sharedPerSpGross = spCount > 0 ? sharedGross / spCount : 0;
-          const spList = Object.values(spMap)
-            .map((x) => ({
-              name: x.name,
-              gross: x.gross + sharedPerSpGross,
-              qty: x.qty,
-              trx: x.trx.size,
-              walkInGross: x.gross,
-              sharedGross: sharedPerSpGross
-            }))
-            .sort((a, b) => b.gross - a.gross);
-
-          dsrState = {
-            gross, promo, promoSalesGross, promoTrx: promoTrxSet.size, qty, trx: trxSet.size, period: file.name,
+          const sortedDates = Array.from(dateSet).sort();
+          dsrRows = parsedRows;
+          dsrMeta = {
             store: storeInfo,
-            mc3: Object.values(mc3Map).sort((a, b) => b.gross - a.gross),
-            mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
-            sp: spList,
-            spShared: {
-              gross: sharedGross,
-              qty: sharedQty,
-              trx: sharedTrxSet.size,
-              perSpGross: sharedPerSpGross,
-              count: spCount,
-              types: Array.from(sharedTypes)
-            },
-            promos: Object.values(promoMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.val - a.val),
-            omni,
-            eac: {
-              gross: eacGross, qty: eacQty, trx: eacTrx.size, nonGross, nonTrx: nonTrx.size,
-              topMembers: Object.values(memMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.gross - a.gross).slice(0, 5),
-              mc3: Object.values(eacMc3).sort((a, b) => b.qty - a.qty).slice(0, 5),
-              mc4: Object.values(eacMc4).sort((a, b) => b.qty - a.qty).slice(0, 5)
-            }
+            period: file.name,
+            minDate: sortedDates[0] || '',
+            maxDate: sortedDates[sortedDates.length - 1] || ''
           };
+
+          const startInp = document.getElementById('sales-date-start');
+          const endInp = document.getElementById('sales-date-end');
+          if (startInp) { startInp.value = ''; startInp.min = dsrMeta.minDate; startInp.max = dsrMeta.maxDate; }
+          if (endInp) { endInp.value = ''; endInp.min = dsrMeta.minDate; endInp.max = dsrMeta.maxDate; }
+
+          dsrState = aggregateDSR(dsrRows);
           applyStoreIdentity(storeInfo);
           showToast(`Item DSR berhasil dimuat: ${file.name}`);
           openPage('sales-analysis');
@@ -988,8 +1103,8 @@
       const b = String(bin || '').trim().toUpperCase();
       if (/^S/.test(b) && !/^(SA-TR|SA-BO)/.test(b)) return true;
       if (/^W/.test(b)) return false;
-      const txt = `${b} ${binType}`.toUpperCase();
-      return /DISPLAY|DISP|STORE|FLOOR|SALES|SHOW|GONDOLA|RAK|FRONT|WALL|MANNEQUIN|TABLE|\bDP\b/.test(txt);
+      const bt = String(binType || '').trim().toUpperCase();
+      return /^DISPLAY$|^DISP$|^SELLING$/i.test(bt);
     };
     const isExcludedDetentionBin = (bin, binType) => {
       const txt = `${bin} ${binType}`.toUpperCase();
@@ -1006,15 +1121,33 @@
           const headers = (rows[hIdx] || []).map((h) => String(h ?? '').trim().toLowerCase());
           const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
 
-          const cSku = col('sku', 'article no', 'material', 'item code');
-          const cGen = col('generic');
+          const skuIdxs = headers
+            .map((h, idx) => (/^sku\s*code$/i.test(h) ? idx : -1))
+            .filter((idx) => idx >= 0);
+          let cSku = skuIdxs.length ? skuIdxs[0] : col('sku', 'article no', 'material', 'item code');
+          let cName = col('name', 'description', 'produk');
+          if (skuIdxs.length >= 2) {
+            const sampleRow = rows[hIdx + 1] || [];
+            const numericIdx = skuIdxs.find((idx) => /^\d{6,}$/.test(String(sampleRow[idx] ?? '').trim()));
+            if (numericIdx !== undefined) {
+              cSku = numericIdx;
+              const otherIdx = skuIdxs.find((idx) => idx !== numericIdx);
+              if (cName < 0 && otherIdx !== undefined) cName = otherIdx;
+            } else {
+              cSku = skuIdxs[1];
+              if (cName < 0) cName = skuIdxs[0];
+            }
+          }
+          const cGen = headers.findIndex((h) => /^generic\s*code$/i.test(h)) >= 0
+            ? headers.findIndex((h) => /^generic\s*code$/i.test(h))
+            : col('generic');
           const cColor = col('color', 'colour', 'warna');
-          const cName = col('name', 'description', 'produk');
-          const cL3 = col('mc lvl 3', 'mc level 3', 'lv.3', 'lv 3', 'level 3', 'lvl 3', 'lvl3', 'cat 3');
-          const cL4 = col('mc lvl 4', 'mc level 4', 'lv.4', 'lv 4', 'level 4', 'lvl 4', 'lvl4', 'sub category', 'cat 4');
-          const cBin = col('bin', 'storage location', 'location', 'rack');
-          const cBinType = col('bin type', 'display status', 'status');
-          const cQty = col('qty', 'quantity', 'stock', 'on hand');
+          const cL3 = col('mc lvl 3', 'mc level 3', 'mc lv 3', 'lv.3', 'lv 3', 'level 3', 'lvl 3', 'lvl3', 'cat 3');
+          const cL4 = col('mc lvl 4', 'mc level 4', 'mc lv 4', 'lv.4', 'lv 4', 'level 4', 'lvl 4', 'lvl4', 'sub category', 'cat 4');
+          const cBin = col('bin code', 'bin', 'storage location', 'location', 'rack');
+          const cZone = col('zone code', 'zone');
+          const cBinType = col('bin status', 'bin type', 'display status', 'status');
+          const cQty = col('available qty', 'available', 'qty', 'quantity', 'stock', 'on hand');
 
           let totalQty = 0;
           const varMap = {}, genMap = {}, varColorMap = {}, mc3Map = {}, mc4Map = {};
@@ -1025,7 +1158,6 @@
             if (!sku || /^total$/i.test(sku)) continue;
             const gen = String(cGen >= 0 ? (r[cGen] ?? '') : '').trim() || sku.slice(0, 9);
             const name = String(cName >= 0 ? (r[cName] ?? '') : sku).trim() || sku;
-            // Ambil kode warna dari kolom warna jika ada, atau fallback dari segmen nama/SKU
             let color = cColor >= 0 ? String(r[cColor] ?? '').trim().toUpperCase() : '';
             if (!color) {
               const parts = name.split(',').map((s) => s.trim());
@@ -1041,35 +1173,43 @@
             if (!l4 || /saleable\s*goods/i.test(l4)) l4 = 'LAINNYA';
 
             const bin = String(cBin >= 0 ? (r[cBin] ?? '') : 'WH').trim() || 'WH';
+            const zone = cZone >= 0 ? String(r[cZone] ?? '').trim() : '';
             const binType = cBinType >= 0 ? String(r[cBinType] ?? '').trim() : '';
             const qty = toNum(cQty >= 0 ? r[cQty] : 0);
-            const isDisp = isDisplayBin(bin, binType);
-            const isBinExcluded = isExcludedDetentionBin(bin, binType);
+            const isDisp = isDisplayBin(bin, `${zone} ${binType}`);
+            const isWhBin = /^W/i.test(bin) || /warehouse/i.test(zone);
+            const isBinExcluded = isExcludedDetentionBin(bin, `${zone} ${binType}`);
             const isDetRow = !isArticleExcluded && !isBinExcluded;
             totalQty += qty;
 
-            varColorMap[genColorKey] = varColorMap[genColorKey] || { qty: 0, detQty: 0 };
+            varColorMap[genColorKey] = varColorMap[genColorKey] || { qty: 0, detQty: 0, disp: false, wh: false };
             varColorMap[genColorKey].qty += qty;
-            if (isDetRow) varColorMap[genColorKey].detQty += qty;
+            if (isDetRow && qty > 0) {
+              varColorMap[genColorKey].detQty += qty;
+              if (isDisp) varColorMap[genColorKey].disp = true;
+              if (isWhBin) varColorMap[genColorKey].wh = true;
+            }
 
-            varMap[sku] = varMap[sku] || { sku, gen, name, l3, l4, qty: 0, detQty: 0, bins: new Set(), detBins: new Set(), disp: false, hasDetRow: false };
+            varMap[sku] = varMap[sku] || { sku, gen, name, l3, l4, qty: 0, detQty: 0, bins: new Set(), detBins: new Set(), disp: false, wh: false, hasDetRow: false };
             varMap[sku].qty += qty;
             varMap[sku].bins.add(bin);
-            if (isDetRow) {
+            if (isDetRow && qty > 0) {
               varMap[sku].hasDetRow = true;
               varMap[sku].detQty += qty;
               varMap[sku].detBins.add(bin);
               if (isDisp) varMap[sku].disp = true;
+              if (isWhBin) varMap[sku].wh = true;
             }
 
-            genMap[gen] = genMap[gen] || { sku: gen, gen, name, l3, l4, qty: 0, detQty: 0, bins: new Set(), detBins: new Set(), disp: false, hasDetRow: false };
+            genMap[gen] = genMap[gen] || { sku: gen, gen, name, l3, l4, qty: 0, detQty: 0, bins: new Set(), detBins: new Set(), disp: false, wh: false, hasDetRow: false };
             genMap[gen].qty += qty;
             genMap[gen].bins.add(bin);
-            if (isDetRow) {
+            if (isDetRow && qty > 0) {
               genMap[gen].hasDetRow = true;
               genMap[gen].detQty += qty;
               genMap[gen].detBins.add(bin);
               if (isDisp) genMap[gen].disp = true;
+              if (isWhBin) genMap[gen].wh = true;
             }
           }
 
@@ -1088,19 +1228,23 @@
           const varColorInStock = Object.values(varColorMap).filter((x) => x.qty > 0).length;
           const varsDet = vars.filter((x) => x.hasDetRow && x.detQty > 0);
           const gensDet = gens.filter((x) => x.hasDetRow && x.detQty > 0);
-          const varColorDet = Object.values(varColorMap).filter((x) => x.detQty > 0).length;
+          const varColorDetList = Object.values(varColorMap).filter((x) => x.detQty > 0);
+          const varColorDet = varColorDetList.length;
+          const varColorWh = varColorDetList.filter((x) => x.wh).length;
+          const varColorDisp = varColorDetList.filter((x) => x.disp).length;
+          const varColorUndisp = varColorDetList.filter((x) => x.wh && !x.disp).length;
 
           const varDisplayedItems = varsDet.filter((x) => x.disp);
           const genDisplayedItems = gensDet.filter((x) => x.disp);
           const varUndisplayedItems = varsDet.filter((x) => !x.disp).sort((a, b) => b.detQty - a.detQty);
           const genUndisplayedItems = gensDet.filter((x) => !x.disp).sort((a, b) => b.detQty - a.detQty);
-          const varWarehouseItems = varsDet.filter((x) => Array.from(x.detBins).some((b) => /^W/i.test(b)));
-          const genWarehouseItems = gensDet.filter((x) => Array.from(x.detBins).some((b) => /^W/i.test(b)));
+          const varWarehouseItems = varsDet.filter((x) => x.wh);
+          const genWarehouseItems = gensDet.filter((x) => x.wh);
           const varWarehouseCount = varWarehouseItems.length;
           const genWarehouseCount = genWarehouseItems.length;
-          // Varian yang berada di warehouse (W) tetapi belum ada di selling area (S)
+          // Varian yang berada di warehouse (W) tetapi belum ada di selling area (S), dan generic-nya juga belum terdisplay
           const varDetentionOnlyItems = varWarehouseItems
-            .filter((x) => !x.disp)
+            .filter((x) => !x.disp && !genMap[x.gen]?.disp)
             .sort((a, b) => b.detQty - a.detQty);
 
           invState = {
@@ -1110,6 +1254,9 @@
             detTotalSku: varsDet.length,
             detTotalGen: gensDet.length,
             detTotalVarColor: varColorDet,
+            varColorWh,
+            varColorDisp,
+            varColorUndisp,
             varWarehouseCount,
             genWarehouseCount,
             varDetentionCount: varDetentionOnlyItems.length,
@@ -1228,6 +1375,23 @@
 
     // ---------- Render Sales ----------
     const renderSales = () => {
+      const startDate = document.getElementById('sales-date-start')?.value || '';
+      const endDate = document.getElementById('sales-date-end')?.value || '';
+      const dateInfoEl = document.getElementById('sales-date-info');
+      if (dsrRows.length) {
+        dsrState = aggregateDSR(dsrRows, startDate, endDate);
+      }
+      if (dateInfoEl) {
+        if (!dsrRows.length) {
+          dateInfoEl.textContent = 'Menampilkan semua tanggal dari file Item DSR';
+        } else if (startDate || endDate) {
+          dateInfoEl.textContent = `Filter aktif: ${startDate || dsrMeta.minDate || 'Awal'} s/d ${endDate || dsrMeta.maxDate || 'Akhir'}`;
+        } else if (dsrMeta.minDate && dsrMeta.maxDate) {
+          dateInfoEl.textContent = `Menampilkan semua tanggal (${dsrMeta.minDate} s/d ${dsrMeta.maxDate})`;
+        } else {
+          dateInfoEl.textContent = 'Menampilkan semua data (kolom tanggal tidak ditemukan)';
+        }
+      }
       const d = dsrState;
       document.getElementById('kpi-gross').textContent = rp(d.gross);
       document.getElementById('kpi-basket').textContent = rp(d.trx ? d.gross / d.trx : 0);
@@ -1362,17 +1526,118 @@
         data: { labels: d.mc3.map((x) => x.name), datasets: [{ label: 'Brutto (Rp)', data: d.mc3.map((x) => x.gross), backgroundColor: '#ea580c', borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
+
+      const dailyList = d.daily || [];
+      const dailyCanvas = document.getElementById('chart-daily-sales');
+      if (dailyCanvas) {
+        destroyChart('dailySales');
+        charts.dailySales = new Chart(dailyCanvas, {
+          type: 'line',
+          data: {
+            labels: dailyList.map((x) => x.date),
+            datasets: [{
+              label: 'Sales Brutto (Rp)',
+              data: dailyList.map((x) => x.gross),
+              borderColor: '#ea580c',
+              backgroundColor: '#ea580c',
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#ea580c',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5,
+              fill: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const item = dailyList[ctx.dataIndex];
+                    return `Brutto: ${rp(ctx.parsed.y)} (${num(item?.trx || 0)} trx, ${num(item?.qty || 0)} pcs)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true }
+            }
+          }
+        });
+      }
+
+      const hourlyList = d.hourly || [];
+      const peakBadgeEl = document.getElementById('badge-peak-hour');
+      const hourlyCanvas = document.getElementById('chart-hourly-trx');
+      let peakHourItem = null;
+      if (hourlyList.length) {
+        peakHourItem = [...hourlyList].sort((a, b) => b.trx - a.trx || b.gross - a.gross)[0];
+      }
+      if (peakBadgeEl) {
+        peakBadgeEl.textContent = peakHourItem
+          ? `Jam Puncak: ${peakHourItem.label} (${num(peakHourItem.trx)} trx)`
+          : 'Jam Puncak: —';
+      }
+      if (hourlyCanvas) {
+        destroyChart('hourlyTrx');
+        charts.hourlyTrx = new Chart(hourlyCanvas, {
+          type: 'bar',
+          data: {
+            labels: hourlyList.map((x) => x.label),
+            datasets: [{
+              label: 'Jumlah Transaksi',
+              data: hourlyList.map((x) => x.trx),
+              backgroundColor: hourlyList.map((x) => (peakHourItem && x.hour === peakHourItem.hour ? '#ea580c' : '#94a3b8')),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const item = hourlyList[ctx.dataIndex];
+                    return `${num(item?.trx || 0)} trx · ${rp(item?.gross || 0)} (${num(item?.qty || 0)} pcs)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+          }
+        });
+      }
     };
     document.getElementById('input-target-sales').addEventListener('input', (e) => {
       const t = getTargets(); t.sales = toNum(e.target.value); saveTargets(t); renderSales();
     });
+    document.getElementById('sales-date-start')?.addEventListener('change', () => renderSales());
+    document.getElementById('sales-date-end')?.addEventListener('change', () => renderSales());
+    document.getElementById('btn-sales-date-reset')?.addEventListener('click', () => {
+      const s = document.getElementById('sales-date-start');
+      const e = document.getElementById('sales-date-end');
+      if (s) s.value = '';
+      if (e) e.value = '';
+      renderSales();
+    });
 
     // ---------- Render Omni ----------
     const updateOmniChart = () => {
+      const canvas = document.getElementById('chart-omni');
+      if (!canvas) return;
       const targets = getTargets().omni || {};
       const chs = Object.keys(dsrState.omni);
       destroyChart('omni');
-      charts.omni = new Chart(document.getElementById('chart-omni'), {
+      charts.omni = new Chart(canvas, {
         type: 'bar',
         data: {
           labels: chs,
@@ -1387,6 +1652,7 @@
     const renderOmni = () => {
       const targets = getTargets().omni || {};
       const container = document.getElementById('omni-cards');
+      if (!container) return;
       container.innerHTML = Object.entries(dsrState.omni).map(([ch, val]) => {
         const t = toNum(targets[ch]);
         const ach = t > 0 ? (val / t) * 100 : 0;
@@ -1604,108 +1870,135 @@
     // ---------- Render Inventory ----------
     const renderInventory = () => {
       if (!invState) return;
-      document.getElementById('inv-kpi-sku').textContent = num(invState.totalSku);
-      document.getElementById('inv-kpi-var-color').textContent = `Generic + Warna: ${num(invState.totalVarColor ?? 0)}`;
-      document.getElementById('inv-kpi-gen').textContent = num(invState.totalGen);
-      document.getElementById('inv-kpi-qty').textContent = `${num(invState.totalQty)} pcs`;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('inv-kpi-sku', num(invState.totalSku));
+      setTxt('inv-kpi-var-color', `Generic + Warna: ${num(invState.totalVarColor ?? 0)}`);
+      setTxt('inv-kpi-gen', num(invState.totalGen));
+      setTxt('inv-kpi-qty', `${num(invState.totalQty)} pcs`);
 
       const palette = ['#ea580c', '#f97316', '#fb923c', '#0f172a', '#475569', '#0d9488', '#64748b', '#94a3b8'];
-      const mc3Top = invState.mc3.slice(0, 6);
-      const mc3Other = invState.mc3.slice(6);
+      const mc3Top = (invState.mc3 || []).slice(0, 6);
+      const mc3Other = (invState.mc3 || []).slice(6);
       const mc3PieItems = mc3Other.length
         ? [...mc3Top, { name: 'Lainnya', qty: mc3Other.reduce((s, x) => s + x.qty, 0) }]
         : mc3Top;
 
-      destroyChart('invMc3Pie');
-      charts.invMc3Pie = new Chart(document.getElementById('chart-inv-mc3-pie'), {
-        type: 'doughnut',
-        data: {
-          labels: mc3PieItems.map((x) => x.name),
-          datasets: [{
-            data: mc3PieItems.map((x) => x.qty),
-            backgroundColor: mc3PieItems.map((_, idx) => palette[idx % palette.length])
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom' },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  const pct = invState.totalQty ? ((ctx.parsed / invState.totalQty) * 100).toFixed(1) : '0.0';
-                  return `${ctx.label}: ${num(ctx.parsed)} pcs (${pct}%)`;
+      const mc3PieEl = document.getElementById('chart-inv-mc3-pie');
+      if (mc3PieEl) {
+        destroyChart('invMc3Pie');
+        charts.invMc3Pie = new Chart(mc3PieEl, {
+          type: 'doughnut',
+          data: {
+            labels: mc3PieItems.map((x) => x.name),
+            datasets: [{
+              data: mc3PieItems.map((x) => x.qty),
+              backgroundColor: mc3PieItems.map((_, idx) => palette[idx % palette.length])
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const pct = invState.totalQty ? ((ctx.parsed / invState.totalQty) * 100).toFixed(1) : '0.0';
+                    return `${ctx.label}: ${num(ctx.parsed)} pcs (${pct}%)`;
+                  }
                 }
               }
             }
           }
-        }
-      });
+        });
+      }
 
-      const mc4Top10 = invState.mc4.slice(0, 10);
-      destroyChart('invMc4Bar');
-      charts.invMc4Bar = new Chart(document.getElementById('chart-inv-mc4-bar'), {
-        type: 'bar',
-        data: {
-          labels: mc4Top10.map((x) => x.name),
-          datasets: [{ label: 'Qty Stock (pcs)', data: mc4Top10.map((x) => x.qty), backgroundColor: '#ea580c', borderRadius: 6 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } }
-        }
-      });
+      const mc4Top10 = (invState.mc4 || []).slice(0, 10);
+      const mc4BarEl = document.getElementById('chart-inv-mc4-bar');
+      if (mc4BarEl) {
+        destroyChart('invMc4Bar');
+        charts.invMc4Bar = new Chart(mc4BarEl, {
+          type: 'bar',
+          data: {
+            labels: mc4Top10.map((x) => x.name),
+            datasets: [{ label: 'Qty Stock (pcs)', data: mc4Top10.map((x) => x.qty), backgroundColor: '#ea580c', borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
 
-      document.getElementById('tbody-inv-mc3').innerHTML = invState.mc3.map((x) => `
-        <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
-      document.getElementById('tbody-inv-mc4').innerHTML = invState.mc4.map((x) => `
-        <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
+      const tbodyMc3 = document.getElementById('tbody-inv-mc3');
+      if (tbodyMc3) {
+        tbodyMc3.innerHTML = (invState.mc3 || []).map((x) => `
+          <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
+      }
+      const tbodyMc4 = document.getElementById('tbody-inv-mc4');
+      if (tbodyMc4) {
+        tbodyMc4.innerHTML = (invState.mc4 || []).map((x) => `
+          <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
+      }
     };
 
     // ---------- Render Detention Stock ----------
     const renderDetentionStock = () => {
-      document.getElementById('det-table-title').textContent = 'Daftar Barang Detention Stock (Generic)';
+      const titleEl = document.getElementById('det-table-title');
+      if (titleEl) titleEl.textContent = 'Daftar Barang Detention Stock (Generic)';
+      const colCodeEl = document.getElementById('det-col-code');
+      if (colCodeEl) colCodeEl.textContent = 'Generic';
+
       if (!invState) return;
-
       const d = invState;
-      const genTotalPool = d.genDisplayed + d.genItems.length;
+      const notExcluded = (x) => !/^(98|81)/.test(String(x.sku || x.gen || '').trim());
 
-      document.getElementById('det-gen-total').textContent = num(d.detTotalGen ?? genTotalPool);
-      document.getElementById('det-gen-wh').textContent = num(d.genWarehouseCount ?? 0);
-      document.getElementById('det-gen-disp').textContent = num(d.genDisplayed);
-      document.getElementById('det-gen-undisp').textContent = num(d.genUndisplayed ?? d.genItems.length);
+      const genItems = (d.genItems || []).filter(notExcluded);
+      const genTotalPool = (d.genDisplayed || 0) + genItems.length;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-      const genDispPct = genTotalPool ? (d.genDisplayed / genTotalPool) * 100 : 0;
-      document.getElementById('badge-gen-disp').textContent = `${genDispPct.toFixed(1)}% Terdisplay (${num(d.genDisplayed)}/${num(genTotalPool)})`;
+      setTxt('det-gen-total', num(d.detTotalGen ?? genTotalPool));
+      setTxt('det-gen-wh', num(d.genWarehouseCount ?? 0));
+      setTxt('det-gen-disp', num(d.genDisplayed || 0));
+      setTxt('det-gen-undisp', num(d.genUndisplayed ?? genItems.length));
+      const genDispPct = genTotalPool ? ((d.genDisplayed || 0) / genTotalPool) * 100 : 0;
+      setTxt('badge-gen-disp', `${genDispPct.toFixed(1)}% Terdisplay (${num(d.genDisplayed || 0)}/${num(genTotalPool)})`);
 
-      destroyChart('detGen');
-      charts.detGen = new Chart(document.getElementById('chart-det-gen'), {
-        type: 'doughnut',
-        data: { labels: ['Terdisplay', 'Belum Terdisplay'], datasets: [{ data: [d.genDisplayed, d.genItems.length], backgroundColor: ['#ea580c', '#cbd5e1'] }] },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+      const chartGenEl = document.getElementById('chart-det-gen');
+      if (chartGenEl) {
+        destroyChart('detGen');
+        charts.detGen = new Chart(chartGenEl, {
+          type: 'doughnut',
+          data: { labels: ['Terdisplay (S)', 'Belum Terdisplay (W)'], datasets: [{ data: [d.genDisplayed || 0, genItems.length], backgroundColor: ['#ea580c', '#cbd5e1'] }] },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
       destroyChart('detVar');
 
       const q = (document.getElementById('det-search')?.value || '').trim().toLowerCase();
-      const list = d.genItems.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.l3} ${x.l4}`.toLowerCase().includes(q));
+      const list = genItems.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.l3} ${x.l4}`.toLowerCase().includes(q));
       const totalPages = Math.max(1, Math.ceil(list.length / detPageSize));
       if (detCurrentPage > totalPages) detCurrentPage = totalPages;
       if (detCurrentPage < 1) detCurrentPage = 1;
       const startIdx = (detCurrentPage - 1) * detPageSize;
       const pageItems = list.slice(startIdx, startIdx + detPageSize);
 
-      document.getElementById('det-table-subtitle').textContent = list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} item` : 'Menampilkan 0 item';
-      document.getElementById('det-page-info').textContent = `Halaman ${detCurrentPage} dari ${totalPages}`;
-      document.getElementById('det-prev-page').disabled = detCurrentPage <= 1;
-      document.getElementById('det-next-page').disabled = detCurrentPage >= totalPages;
+      setTxt('det-table-subtitle', list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} item` : 'Menampilkan 0 item');
+      setTxt('det-page-info', `Halaman ${detCurrentPage} dari ${totalPages}`);
+      const prevBtn = document.getElementById('det-prev-page');
+      const nextBtn = document.getElementById('det-next-page');
+      if (prevBtn) prevBtn.disabled = detCurrentPage <= 1;
+      if (nextBtn) nextBtn.disabled = detCurrentPage >= totalPages;
 
-      document.getElementById('tbody-detention').innerHTML = pageItems.length ? pageItems.map((x, i) => `
-        <tr><td class="py-2 text-slate-400">${startIdx + i + 1}</td><td class="py-2 font-mono text-xs">${x.gen || x.sku}</td>
-        <td class="py-2 font-medium">${x.name}</td><td class="py-2 text-xs text-slate-500">${x.l3} / ${x.l4}</td>
-        <td class="py-2 text-xs font-mono">${x.bins}</td><td class="py-2 text-right font-semibold">${num(x.qty)} pcs</td></tr>`).join('')
-        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada item detention yang cocok.</td></tr>';
+      const tbody = document.getElementById('tbody-detention');
+      if (tbody) {
+        tbody.innerHTML = pageItems.length ? pageItems.map((x, i) => `
+          <tr><td class="py-2 text-slate-400">${startIdx + i + 1}</td><td class="py-2 font-mono text-xs">${x.gen || x.sku}</td>
+          <td class="py-2 font-medium">${x.name}</td><td class="py-2 text-xs text-slate-500">${x.l3} / ${x.l4}</td>
+          <td class="py-2 text-xs font-mono">${x.bins}</td><td class="py-2 text-right font-semibold">${num(x.qty)} pcs</td></tr>`).join('')
+          : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada item detention yang cocok.</td></tr>';
+      }
     };
 
     // ---------- Render Cek Diskon ----------
@@ -1769,6 +2062,7 @@
 
       const q = (document.getElementById('disc-search')?.value || '').trim().toLowerCase();
       const list = matched.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.discInfo}`.toLowerCase().includes(q));
+      lastDiscFiltered = list;
       const totalPages = Math.max(1, Math.ceil(list.length / discPageSize));
       if (discCurrentPage > totalPages) discCurrentPage = totalPages;
       if (discCurrentPage < 1) discCurrentPage = 1;
@@ -1905,7 +2199,13 @@
       });
     });
     document.getElementById('btn-dsr-clear')?.addEventListener('click', () => {
+      dsrRows = [];
+      dsrMeta = { store: { ...DEFAULT_STORE }, period: '', minDate: '', maxDate: '' };
       dsrState = EMPTY_DSR();
+      const s = document.getElementById('sales-date-start');
+      const e = document.getElementById('sales-date-end');
+      if (s) { s.value = ''; s.min = ''; s.max = ''; }
+      if (e) { e.value = ''; e.min = ''; e.max = ''; }
       applyStoreIdentity(DEFAULT_STORE);
       renderSales();
       showToast('Data DSR dikosongkan.');
@@ -1948,6 +2248,65 @@
     document.getElementById('disc-page-size')?.addEventListener('change', (e) => { discPageSize = Number(e.target.value) || 10; discCurrentPage = 1; renderCekDiskon(); });
     document.getElementById('disc-prev-page')?.addEventListener('click', () => { if (discCurrentPage > 1) { discCurrentPage--; renderCekDiskon(); } });
     document.getElementById('disc-next-page')?.addEventListener('click', () => { discCurrentPage++; renderCekDiskon(); });
+    document.getElementById('btn-disc-pdf')?.addEventListener('click', () => {
+      if (!lastDiscFiltered.length) {
+        showToast('Tidak ada data produk diskon untuk diunduh.', false);
+        return;
+      }
+      if (!window.jspdf?.jsPDF) {
+        showToast('Library PDF belum siap. Pastikan koneksi internet aktif.', false);
+        return;
+      }
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+        const storeName = dsrMeta?.store?.full || DEFAULT_STORE.full;
+        const nowStr = new Date().toLocaleString('id-ID');
+        const totalQty = lastDiscFiltered.reduce((s, x) => s + (x.qty || 0), 0);
+
+        doc.setFontSize(14);
+        doc.text('Daftar Produk Toko Terkena Diskon', 40, 40);
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.text(`${storeName} | Sumber Master: ${discState?.fileName || '-'} | Dicetak: ${nowStr}`, 40, 56);
+        doc.text(`Total Produk: ${num(lastDiscFiltered.length)} SKU | Total Qty Stok: ${num(totalQty)} pcs`, 40, 70);
+
+        const fmtPct = (v) => v > 0 ? `${Number(v).toFixed(v % 1 === 0 ? 0 : 1)}%` : '—';
+        const bodyRows = lastDiscFiltered.map((x, i) => [
+          i + 1,
+          x.sku || '-',
+          x.gen || '-',
+          x.name || '-',
+          x.bins || '-',
+          x.basePrice > 0 ? rp(x.basePrice) : '—',
+          x.discPct > 0 ? fmtPct(x.discPct) : (x.discInfo || '—'),
+          x.discPrice > 0 ? rp(x.discPrice) : '—',
+          `${num(x.qty)} pcs`
+        ]);
+
+        doc.autoTable({
+          startY: 84,
+          head: [['#', 'SKU', 'Generic', 'Nama Produk', 'Bin', 'Harga Normal', 'Diskon', 'Harga Diskon', 'Qty']],
+          body: bodyRows,
+          styles: { fontSize: 8, cellPadding: 5 },
+          headStyles: { fillColor: [234, 88, 12], textColor: 255, fontStyle: 'bold' },
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 28 },
+            5: { halign: 'right' },
+            6: { halign: 'center' },
+            7: { halign: 'right' },
+            8: { halign: 'right' }
+          }
+        });
+
+        const fileDate = new Date().toISOString().slice(0, 10);
+        doc.save(`Produk_Diskon_${fileDate}.pdf`);
+        showToast('PDF daftar produk diskon berhasil diunduh.');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal membuat file PDF.', false);
+      }
+    });
 
     // Pulihkan halaman terakhir jika browser sempat reload
     try {
