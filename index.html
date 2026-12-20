@@ -5,6 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EIGER 2152 - DSR &amp; Inventory Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#F5B81E',
+              teal: '#1C4E6C',
+              mist: '#B8C7D1',
+              steel: '#5C6E7C',
+              navy: '#0B253A'
+            },
+            orange: {
+              50: '#FEF9E7',
+              100: '#FDF0C4',
+              200: '#FAE08B',
+              300: '#F8CE52',
+              400: '#F6C233',
+              500: '#F5B81E',
+              600: '#D99B0E',
+              700: '#B57F09',
+              800: '#8F6407',
+              900: '#6E4C05'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -14,20 +43,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', sans-serif; }
-    html.dark body { background-color: #0f172a; color: #f1f5f9; }
-    html.dark aside, html.dark header, html.dark .card { background-color: #1e293b !important; border-color: #334155 !important; }
-    html.dark .subcard { background-color: #0f172a !important; border-color: #334155 !important; }
-    html.dark input, html.dark select { background-color: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
+    html.dark body { background-color: #0B253A; color: #F1F5F9; }
+    html.dark aside, html.dark .card { background-color: #13354E !important; border-color: #1C4E6C !important; }
+    html.dark header { background-color: #071928 !important; border-color: #F5B81E !important; }
+    html.dark .subcard { background-color: #0B253A !important; border-color: #1C4E6C !important; }
+    html.dark input, html.dark select { background-color: #0B253A !important; border-color: #5C6E7C !important; color: #f8fafc !important; }
     html.dark .text-slate-900, html.dark .text-slate-800 { color: #f8fafc !important; }
     html.dark .text-slate-700 { color: #e2e8f0 !important; }
-    html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
-    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #334155 !important; }
-    html.dark .bg-slate-50 { background-color: #0f172a !important; }
-    html.dark .bg-slate-100 { background-color: #334155 !important; }
-    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
-    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
-    .nav-active { background-color: #fff7ed; color: #ea580c; font-weight: 600; }
-    html.dark .nav-active { background-color: rgba(234, 88, 12, 0.16); color: #fb923c; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #B8C7D1 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #1C4E6C !important; }
+    html.dark .bg-slate-50 { background-color: #0B253A !important; }
+    html.dark .bg-slate-100 { background-color: #1C4E6C !important; }
+    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #1C4E6C !important; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1C4E6C !important; }
+    .nav-active { background-color: #FEF9E7; color: #0B253A; font-weight: 700; border-left: 3px solid #F5B81E; }
+    html.dark .nav-active { background-color: rgba(245, 184, 30, 0.16); color: #F5B81E; border-left: 3px solid #F5B81E; }
     /* Perbaikan kenyamanan sentuh & cegah zoom otomatis iOS */
     input, select, button { touch-action: manipulation; }
     @media (max-width: 640px) {
@@ -93,41 +123,41 @@
 
     <!-- Sidebar -->
     <aside id="sidebar" class="w-72 max-w-[82vw] lg:w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col fixed lg:sticky top-0 left-0 h-dvh z-40 -translate-x-full lg:translate-x-0 transition-transform duration-200">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="px-5 py-4 bg-[#0B253A] border-b-2 border-[#F5B81E] flex items-center justify-between">
         <div>
-          <div id="sidebar-brand-code" class="font-extrabold text-slate-900 text-base tracking-tight">EIGER <span class="text-orange-600">2152</span></div>
-          <div id="sidebar-store-name" class="text-[11px] text-slate-500">Pemuda Kebumen</div>
+          <div id="sidebar-brand-code" class="font-extrabold !text-white text-base tracking-tight">EIGER <span class="text-[#F5B81E]">2152</span></div>
+          <div id="sidebar-store-name" class="text-[11px] !text-[#B8C7D1]">Pemuda Kebumen</div>
         </div>
-        <button id="btn-close-sidebar-mobile" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600 font-semibold">✕</button>
+        <button id="btn-close-sidebar-mobile" class="lg:hidden p-2 rounded-xl hover:bg-[#1C4E6C] text-white font-semibold">✕</button>
       </div>
 
       <nav class="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
         <!-- Sales Performance Dropdown -->
         <div>
           <button data-accordion="acc-sales" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-slate-100">
-            <span>📈 Sales Performance</span>
+            <span class="flex items-center gap-2"><span>📈</span> <span>Sales Performance</span></span>
             <span class="text-xs">▾</span>
           </button>
           <div id="acc-sales" class="mt-1 pl-2 space-y-1">
-            <button data-page="sales-analysis" class="nav-btn nav-active w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Sales Analysis</button>
-            <button data-page="omnichannel-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Omnichannel Analysis</button>
-            <button data-page="salesperson-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Sales Person Analysis</button>
-            <button data-page="eac-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">EAC Analysis</button>
-            <button data-page="upload-dsr" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Upload Item DSR</button>
+            <button data-page="sales-analysis" class="nav-btn nav-active w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>📊</span> <span>Sales Analysis</span></button>
+            <button data-page="omnichannel-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>🌐</span> <span>Omnichannel Analysis</span></button>
+            <button data-page="salesperson-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>👥</span> <span>Sales Person Analysis</span></button>
+            <button data-page="eac-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>💳</span> <span>EAC Analysis</span></button>
+            <button data-page="upload-dsr" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>📤</span> <span>Upload Item DSR</span></button>
           </div>
         </div>
 
         <!-- Inventory Dropdown -->
         <div>
           <button data-accordion="acc-inv" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-slate-100">
-            <span>📦 Inventory</span>
+            <span class="flex items-center gap-2"><span>📦</span> <span>Inventory</span></span>
             <span class="text-xs">▾</span>
           </button>
           <div id="acc-inv" class="mt-1 pl-2 space-y-1">
-            <button data-page="inventory-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Inventory Analysis</button>
-            <button data-page="detention-stock" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Detention Stock</button>
-            <button data-page="cek-diskon" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Cek Diskon</button>
-            <button data-page="upload-inv" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Upload Inventory</button>
+            <button data-page="inventory-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>📋</span> <span>Inventory Analysis</span></button>
+            <button data-page="detention-stock" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>⚠️</span> <span>Detention Stock</span></button>
+            <button data-page="cek-diskon" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>🏷️</span> <span>Cek Diskon</span></button>
+            <button data-page="upload-inv" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition flex items-center gap-2.5"><span>📥</span> <span>Upload Inventory</span></button>
           </div>
         </div>
       </nav>
@@ -141,18 +171,18 @@
 
     <!-- Main Area -->
     <div class="flex-1 flex flex-col min-w-0">
-      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <header class="sticky top-0 z-20 bg-[#0B253A] border-b-2 border-[#F5B81E] px-3 sm:px-6 py-3 flex items-center justify-between gap-2 shadow-sm">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button id="btn-toggle-sidebar" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 shrink-0" title="Tampilkan / Sembunyikan Sidebar">
+          <button id="btn-toggle-sidebar" class="p-2.5 rounded-xl border border-[#1C4E6C] bg-[#1C4E6C] hover:bg-[#5C6E7C] text-white shrink-0 transition" title="Tampilkan / Sembunyikan Sidebar">
             ☰
           </button>
           <div class="min-w-0">
-            <h1 id="page-title" class="text-sm sm:text-lg font-bold text-slate-900 truncate">Sales Analysis (Brutto)</h1>
-            <p id="page-subtitle" class="text-[11px] text-slate-500 truncate">Belum ada file Item DSR yang diunggah</p>
+            <h1 id="page-title" class="text-sm sm:text-lg font-bold !text-white truncate">Sales Analysis (Brutto)</h1>
+            <p id="page-subtitle" class="text-[11px] !text-[#B8C7D1] truncate">Belum ada file Item DSR yang diunggah</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-theme-toggle" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold whitespace-nowrap" title="Mode Gelap / Cerah">
+          <button id="btn-theme-toggle" class="px-3 py-2 rounded-xl border border-[#1C4E6C] bg-[#1C4E6C] hover:bg-[#5C6E7C] text-white text-xs font-semibold whitespace-nowrap transition" title="Mode Gelap / Cerah">
             🌙 Gelap
           </button>
         </div>
@@ -465,40 +495,109 @@
               </div>
             </div>
           </div>
+
+          <!-- Analisis Tambahan: Distribusi Zona & Kesehatan Stok -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Distribusi Zona Stok (Display vs Warehouse)</h3>
+              <p class="text-xs text-slate-500 mb-3">Proporsi berdasarkan jumlah SKU di Bin S (Display), Bin W (Warehouse), dan Area Khusus</p>
+              <div class="h-60"><canvas id="chart-inv-zone"></canvas></div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 mb-1">Ringkasan Kesehatan Stok</h3>
+                <p class="text-xs text-slate-500">Pemantauan cepat stok menipis dan area penyimpanan</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="subcard bg-red-50 border border-red-200 rounded-xl p-3">
+                  <div class="text-[11px] text-red-700 font-medium">Low Stock (≤ 2 pcs)</div>
+                  <div id="inv-kpi-low-stock" class="text-xl font-extrabold text-red-600 mt-1">0</div>
+                </div>
+                <div class="subcard bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                  <div class="text-[11px] text-emerald-700 font-medium">SKU Ada di Display</div>
+                  <div id="inv-kpi-zone-disp" class="text-xl font-extrabold text-emerald-600 mt-1">0</div>
+                </div>
+                <div class="subcard bg-orange-50 border border-orange-200 rounded-xl p-3">
+                  <div class="text-[11px] text-orange-700 font-medium">SKU Ada di Warehouse</div>
+                  <div id="inv-kpi-zone-wh" class="text-xl font-extrabold text-orange-600 mt-1">0</div>
+                </div>
+                <div class="subcard bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  <div class="text-[11px] text-slate-600 font-medium">Area Khusus / Lainnya</div>
+                  <div id="inv-kpi-zone-other" class="text-xl font-extrabold text-slate-800 mt-1">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-900">⚠️ Peringatan Stok Menipis (Low Stock ≤ 2 pcs)</h3>
+                <span id="badge-low-stock" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700">0 SKU</span>
+              </div>
+              <div class="overflow-x-auto max-h-80 overflow-y-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200 sticky top-0 bg-white">
+                    <tr><th class="py-2 text-left">SKU / Produk</th><th class="py-2 text-left">Bin</th><th class="py-2 text-right">Qty</th></tr>
+                  </thead>
+                  <tbody id="tbody-inv-low-stock" class="divide-y divide-slate-100">
+                    <tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-900">📦 Top 10 Stok Terbanyak (Overstock Watch)</h3>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700">Top 10</span>
+              </div>
+              <div class="overflow-x-auto max-h-80 overflow-y-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-slate-500 border-b border-slate-200 sticky top-0 bg-white">
+                    <tr><th class="py-2 text-left">SKU / Produk</th><th class="py-2 text-left">Bin</th><th class="py-2 text-right">Qty</th></tr>
+                  </thead>
+                  <tbody id="tbody-inv-overstock" class="divide-y divide-slate-100">
+                    <tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <!-- PAGE 7: DETENTION STOCK -->
+        <!-- PAGE 7: DETENTION STOCK (GENERIC ONLY) -->
         <section id="page-detention-stock" class="page-section hidden space-y-6">
-          <div class="text-xs text-slate-500 bg-orange-50 border border-orange-200 rounded-xl px-4 py-2.5">
-            Catatan: Artikel berawalan <strong>98</strong>, <strong>81</strong>, serta produk mengandung <strong>dacron</strong>, <strong>voucher</strong>, dan <strong>paperbag</strong> dikecualikan dari Detention Stock (tetap dihitung di Inventory Analysis).
-          </div>
-
-          <!-- Ringkasan Generic Code -->
-          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Ringkasan Generic Code (Detention Stock)</span>
-              <span id="det-gen-total" class="text-lg font-extrabold text-slate-900">0</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500 font-medium">Total Artikel Generic</div>
+              <div id="det-gen-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Tanpa 98, 81, dacron, voucher, paperbag</div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
-              <div class="subcard bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                <div class="text-[11px] text-slate-500">Di Warehouse</div>
-                <div id="det-gen-wh" class="text-base font-extrabold text-slate-900 mt-0.5">0</div>
-              </div>
-              <div class="subcard bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                <div class="text-[11px] text-slate-500">Di Display</div>
-                <div id="det-gen-disp" class="text-base font-extrabold text-emerald-600 mt-0.5">0</div>
-              </div>
-              <div class="subcard bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                <div class="text-[11px] text-slate-500">Belum Terdisplay</div>
-                <div id="det-gen-undisp" class="text-base font-extrabold text-orange-600 mt-0.5">0</div>
-              </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500 font-medium">Di Warehouse (Bin W)</div>
+              <div id="det-gen-wh" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="det-gen-wh-pct" class="text-[11px] font-semibold text-slate-500 mt-1">0,0% dari total</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500 font-medium">Sudah Terdisplay (Bin S)</div>
+              <div id="det-gen-disp" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+              <div id="det-gen-disp-pct" class="text-[11px] font-semibold text-emerald-600 mt-1">0,0% dari total</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="text-xs text-slate-500 font-medium">Belum Terdisplay</div>
+              <div id="det-gen-undisp" class="text-2xl font-extrabold text-orange-600 mt-1">0</div>
+              <div id="det-gen-undisp-pct" class="text-[11px] font-semibold text-orange-600 mt-1">0,0% dari total</div>
             </div>
           </div>
 
-          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 class="text-sm font-bold text-slate-900">Persentase Display Generic</h3>
-              <span id="badge-gen-disp" class="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">0% Terdisplay</span>
+          <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Persentase Display Artikel Generic</h3>
+                <p class="text-xs text-slate-500">Perbandingan artikel Generic yang sudah terdisplay (Bin S) vs belum terdisplay</p>
+              </div>
+              <span id="det-gen-badge-pct" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 self-start sm:self-auto">Terdisplay: 0,0%</span>
             </div>
             <div class="h-64"><canvas id="chart-det-gen"></canvas></div>
           </div>
@@ -506,8 +605,8 @@
           <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="det-table-title" class="text-sm font-bold text-slate-900">Daftar Barang Detention Stock (Generic)</h3>
-                <p id="det-table-subtitle" class="text-xs text-slate-500">Menampilkan 0 item</p>
+                <h3 class="text-sm font-bold text-slate-900">Daftar Artikel Generic Belum Terdisplay</h3>
+                <p id="det-table-subtitle" class="text-xs text-slate-500">Menampilkan 0 artikel</p>
               </div>
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <select id="det-page-size" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
@@ -516,20 +615,20 @@
                   <option value="50">50 / hal</option>
                   <option value="100">100 / hal</option>
                 </select>
-                <input id="det-search" type="text" placeholder="Cari generic, nama, atau bin..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-56" />
+                <input id="det-search" type="text" placeholder="Cari Generic, nama, bin, atau MC..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-60" />
               </div>
             </div>
 
-            <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-              <table class="w-full text-sm min-w-[600px]">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm min-w-[680px]">
                 <thead class="text-xs text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th class="py-2 text-left">#</th>
-                    <th id="det-col-code" class="py-2 text-left">Generic</th>
-                    <th class="py-2 text-left">Nama Produk</th>
-                    <th class="py-2 text-left">Kategori (MC LVL)</th>
-                    <th class="py-2 text-left">Bin Warehouse</th>
-                    <th class="py-2 text-right">Qty</th>
+                    <th class="py-2.5 pr-3 text-left">#</th>
+                    <th class="py-2.5 pr-3 text-left">Generic Code</th>
+                    <th class="py-2.5 pr-3 text-left">Nama Produk</th>
+                    <th class="py-2.5 pr-3 text-left">MC LVL 3</th>
+                    <th class="py-2.5 pr-3 text-left">Bin</th>
+                    <th class="py-2.5 text-right">Qty</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-detention" class="divide-y divide-slate-100">
@@ -1523,7 +1622,7 @@
       destroyChart('mc3');
       charts.mc3 = new Chart(document.getElementById('chart-mc3'), {
         type: 'bar',
-        data: { labels: d.mc3.map((x) => x.name), datasets: [{ label: 'Brutto (Rp)', data: d.mc3.map((x) => x.gross), backgroundColor: '#ea580c', borderRadius: 6 }] },
+        data: { labels: d.mc3.map((x) => x.name), datasets: [{ label: 'Brutto (Rp)', data: d.mc3.map((x) => x.gross), backgroundColor: '#1C4E6C', borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
@@ -1538,14 +1637,14 @@
             datasets: [{
               label: 'Sales Brutto (Rp)',
               data: dailyList.map((x) => x.gross),
-              borderColor: '#ea580c',
-              backgroundColor: '#ea580c',
-              borderWidth: 2,
+              borderColor: '#1C4E6C',
+              backgroundColor: '#F5B81E',
+              borderWidth: 2.5,
               tension: 0.25,
               pointRadius: 5,
               pointHoverRadius: 7,
-              pointBackgroundColor: '#ea580c',
-              pointBorderColor: '#ffffff',
+              pointBackgroundColor: '#F5B81E',
+              pointBorderColor: '#0B253A',
               pointBorderWidth: 1.5,
               fill: false
             }]
@@ -1592,7 +1691,7 @@
             datasets: [{
               label: 'Jumlah Transaksi',
               data: hourlyList.map((x) => x.trx),
-              backgroundColor: hourlyList.map((x) => (peakHourItem && x.hour === peakHourItem.hour ? '#ea580c' : '#94a3b8')),
+              backgroundColor: hourlyList.map((x) => (peakHourItem && x.hour === peakHourItem.hour ? '#F5B81E' : '#B8C7D1')),
               borderRadius: 6
             }]
           },
@@ -1832,7 +1931,7 @@
       destroyChart('eac');
       charts.eac = new Chart(document.getElementById('chart-eac'), {
         type: 'doughnut',
-        data: { labels: ['Member EAC', 'Non-Member'], datasets: [{ data: [e.gross, e.nonGross], backgroundColor: ['#ea580c', '#cbd5e1'] }] },
+        data: { labels: ['Member EAC', 'Non-Member'], datasets: [{ data: [e.gross, e.nonGross], backgroundColor: ['#F5B81E', '#1C4E6C'] }] },
         options: { responsive: true, maintainAspectRatio: false }
       });
 
@@ -1841,7 +1940,22 @@
         type: 'bar',
         data: {
           labels: e.mc3.map((m) => m.name),
-          datasets: [{ label: 'Qty (pcs)', data: e.mc3.map((m) => m.qty), backgroundColor: '#ea580c', borderRadius: 6 }]
+          datasets: [{ label: 'Qty (pcs)', data: e.mc3.map((m) => m.qty), backgroundColor: '#1C4E6C', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      destroyChart('eacMc4');
+      charts.eacMc4 = new Chart(document.getElementById('chart-eac-mc4'), {
+        type: 'bar',
+        data: {
+          labels: e.mc4.map((m) => m.name),
+          datasets: [{ label: 'Qty (pcs)', data: e.mc4.map((m) => m.qty), backgroundColor: '#0B253A', borderRadius: 6 }]
         },
         options: {
           responsive: true,
@@ -1876,7 +1990,7 @@
       setTxt('inv-kpi-gen', num(invState.totalGen));
       setTxt('inv-kpi-qty', `${num(invState.totalQty)} pcs`);
 
-      const palette = ['#ea580c', '#f97316', '#fb923c', '#0f172a', '#475569', '#0d9488', '#64748b', '#94a3b8'];
+      const palette = ['#F5B81E', '#1C4E6C', '#0B253A', '#5C6E7C', '#B8C7D1', '#D99B0E', '#2D6A8F', '#8FA3B1'];
       const mc3Top = (invState.mc3 || []).slice(0, 6);
       const mc3Other = (invState.mc3 || []).slice(6);
       const mc3PieItems = mc3Other.length
@@ -1921,7 +2035,7 @@
           type: 'bar',
           data: {
             labels: mc4Top10.map((x) => x.name),
-            datasets: [{ label: 'Qty Stock (pcs)', data: mc4Top10.map((x) => x.qty), backgroundColor: '#ea580c', borderRadius: 6 }]
+            datasets: [{ label: 'Qty Stock (pcs)', data: mc4Top10.map((x) => x.qty), backgroundColor: '#1C4E6C', borderRadius: 6 }]
           },
           options: {
             responsive: true,
@@ -1941,64 +2055,147 @@
         tbodyMc4.innerHTML = (invState.mc4 || []).map((x) => `
           <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
       }
-    };
 
-    // ---------- Render Detention Stock ----------
-    const renderDetentionStock = () => {
-      const titleEl = document.getElementById('det-table-title');
-      if (titleEl) titleEl.textContent = 'Daftar Barang Detention Stock (Generic)';
-      const colCodeEl = document.getElementById('det-col-code');
-      if (colCodeEl) colCodeEl.textContent = 'Generic';
+      // Analisis Tambahan: Distribusi Zona, Low Stock, Overstock
+      const allVars = invState.allVars || [];
+      const zoneDispCount = allVars.filter((x) => x.disp).length;
+      const zoneWhCount = allVars.filter((x) => x.wh).length;
+      const zoneOtherCount = allVars.filter((x) => !x.disp && !x.wh).length;
+      const lowStockList = allVars.filter((x) => (x.qty || 0) > 0 && (x.qty || 0) <= 2).sort((a, b) => a.qty - b.qty);
+      const overstockList = [...allVars].sort((a, b) => (b.qty || 0) - (a.qty || 0)).slice(0, 10);
 
-      if (!invState) return;
-      const d = invState;
-      const notExcluded = (x) => !/^(98|81)/.test(String(x.sku || x.gen || '').trim());
+      setTxt('inv-kpi-low-stock', num(lowStockList.length));
+      setTxt('inv-kpi-zone-disp', num(zoneDispCount));
+      setTxt('inv-kpi-zone-wh', num(zoneWhCount));
+      setTxt('inv-kpi-zone-other', num(zoneOtherCount));
+      setTxt('badge-low-stock', `${num(lowStockList.length)} SKU`);
 
-      const genItems = (d.genItems || []).filter(notExcluded);
-      const genTotalPool = (d.genDisplayed || 0) + genItems.length;
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-
-      setTxt('det-gen-total', num(d.detTotalGen ?? genTotalPool));
-      setTxt('det-gen-wh', num(d.genWarehouseCount ?? 0));
-      setTxt('det-gen-disp', num(d.genDisplayed || 0));
-      setTxt('det-gen-undisp', num(d.genUndisplayed ?? genItems.length));
-      const genDispPct = genTotalPool ? ((d.genDisplayed || 0) / genTotalPool) * 100 : 0;
-      setTxt('badge-gen-disp', `${genDispPct.toFixed(1)}% Terdisplay (${num(d.genDisplayed || 0)}/${num(genTotalPool)})`);
-
-      const chartGenEl = document.getElementById('chart-det-gen');
-      if (chartGenEl) {
-        destroyChart('detGen');
-        charts.detGen = new Chart(chartGenEl, {
+      const zoneCanvas = document.getElementById('chart-inv-zone');
+      if (zoneCanvas) {
+        destroyChart('invZone');
+        charts.invZone = new Chart(zoneCanvas, {
           type: 'doughnut',
-          data: { labels: ['Terdisplay (S)', 'Belum Terdisplay (W)'], datasets: [{ data: [d.genDisplayed || 0, genItems.length], backgroundColor: ['#ea580c', '#cbd5e1'] }] },
-          options: { responsive: true, maintainAspectRatio: false }
+          data: {
+            labels: ['Display (Bin S)', 'Warehouse (Bin W)', 'Area Khusus / Lainnya'],
+            datasets: [{
+              data: [zoneDispCount, zoneWhCount, zoneOtherCount],
+              backgroundColor: ['#1C4E6C', '#F5B81E', '#5C6E7C']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+          }
         });
       }
-      destroyChart('detVar');
 
+      const tbodyLow = document.getElementById('tbody-inv-low-stock');
+      if (tbodyLow) {
+        tbodyLow.innerHTML = lowStockList.length ? lowStockList.slice(0, 50).map((x) => `
+          <tr>
+            <td class="py-2"><div class="font-medium text-xs leading-snug">${x.name}</div><div class="text-[11px] text-slate-400 font-mono">${x.sku}</div></td>
+            <td class="py-2 text-xs font-mono text-slate-500">${x.bins || '-'}</td>
+            <td class="py-2 text-right font-bold text-red-600 whitespace-nowrap">${num(x.qty)} pcs</td>
+          </tr>`).join('')
+          : '<tr><td colspan="3" class="py-6 text-center text-slate-400">Tidak ada SKU stok menipis.</td></tr>';
+      }
+
+      const tbodyOver = document.getElementById('tbody-inv-overstock');
+      if (tbodyOver) {
+        tbodyOver.innerHTML = overstockList.length ? overstockList.map((x) => `
+          <tr>
+            <td class="py-2"><div class="font-medium text-xs leading-snug">${x.name}</div><div class="text-[11px] text-slate-400 font-mono">${x.sku}</div></td>
+            <td class="py-2 text-xs font-mono text-slate-500">${x.bins || '-'}</td>
+            <td class="py-2 text-right font-bold text-orange-600 whitespace-nowrap">${num(x.qty)} pcs</td>
+          </tr>`).join('')
+          : '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
+      }
+    };
+
+    // ---------- Render Detention Stock (Generic) ----------
+    const renderDetentionStock = () => {
+      if (!invState) return;
+      const d = invState;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const genTotal = d.detTotalGen ?? d.totalGen ?? 0;
+      const genWh = d.genWarehouseCount ?? 0;
+      const genDisp = d.genDisplayed ?? 0;
+      const genUndisp = d.genUndisplayed ?? 0;
+      const fmtPctId = (val, total) => total > 0 ? `${((val / total) * 100).toFixed(1).replace('.', ',')}%` : '0,0%';
+      setTxt('det-gen-total', num(genTotal));
+      setTxt('det-gen-wh', num(genWh));
+      setTxt('det-gen-wh-pct', `${fmtPctId(genWh, genTotal)} dari total`);
+      setTxt('det-gen-disp', num(genDisp));
+      setTxt('det-gen-disp-pct', `${fmtPctId(genDisp, genTotal)} dari total`);
+      setTxt('det-gen-undisp', num(genUndisp));
+      setTxt('det-gen-undisp-pct', `${fmtPctId(genUndisp, genTotal)} dari total`);
+      setTxt('det-gen-badge-pct', `Terdisplay: ${fmtPctId(genDisp, genTotal)}`);
+
+      const genChartEl = document.getElementById('chart-det-gen');
+      if (genChartEl) {
+        destroyChart('detGen');
+        charts.detGen = new Chart(genChartEl, {
+          type: 'doughnut',
+          data: {
+            labels: [
+              `Terdisplay (Bin S) — ${fmtPctId(genDisp, genTotal)}`,
+              `Belum Terdisplay — ${fmtPctId(genUndisp, genTotal)}`
+            ],
+            datasets: [{
+              data: [genDisp, genUndisp],
+              backgroundColor: ['#1C4E6C', '#F5B81E']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const val = ctx.parsed || 0;
+                    const sum = genDisp + genUndisp;
+                    return `${num(val)} artikel (${fmtPctId(val, sum)})`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const tbody = document.getElementById('tbody-detention');
+      if (!tbody) return;
+      const isExcluded = (x) => /^(98|81)/.test(String(x.sku || '')) || /^(98|81)/.test(String(x.gen || '')) || /dacron|voucher|paper\s*bag|paperbag/i.test(String(x.name || ''));
+      const rawList = (d.genItems || []).filter((x) => !isExcluded(x));
       const q = (document.getElementById('det-search')?.value || '').trim().toLowerCase();
-      const list = genItems.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.l3} ${x.l4}`.toLowerCase().includes(q));
+      const list = rawList.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.l3} ${x.l4}`.toLowerCase().includes(q));
+
       const totalPages = Math.max(1, Math.ceil(list.length / detPageSize));
       if (detCurrentPage > totalPages) detCurrentPage = totalPages;
       if (detCurrentPage < 1) detCurrentPage = 1;
       const startIdx = (detCurrentPage - 1) * detPageSize;
       const pageItems = list.slice(startIdx, startIdx + detPageSize);
 
-      setTxt('det-table-subtitle', list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} item` : 'Menampilkan 0 item');
+      setTxt('det-table-subtitle', list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} artikel Generic` : 'Menampilkan 0 artikel');
       setTxt('det-page-info', `Halaman ${detCurrentPage} dari ${totalPages}`);
       const prevBtn = document.getElementById('det-prev-page');
       const nextBtn = document.getElementById('det-next-page');
       if (prevBtn) prevBtn.disabled = detCurrentPage <= 1;
       if (nextBtn) nextBtn.disabled = detCurrentPage >= totalPages;
 
-      const tbody = document.getElementById('tbody-detention');
-      if (tbody) {
-        tbody.innerHTML = pageItems.length ? pageItems.map((x, i) => `
-          <tr><td class="py-2 text-slate-400">${startIdx + i + 1}</td><td class="py-2 font-mono text-xs">${x.gen || x.sku}</td>
-          <td class="py-2 font-medium">${x.name}</td><td class="py-2 text-xs text-slate-500">${x.l3} / ${x.l4}</td>
-          <td class="py-2 text-xs font-mono">${x.bins}</td><td class="py-2 text-right font-semibold">${num(x.qty)} pcs</td></tr>`).join('')
-          : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada item detention yang cocok.</td></tr>';
-      }
+      tbody.innerHTML = pageItems.length ? pageItems.map((x, i) => `
+        <tr>
+          <td class="py-2 pr-3 text-slate-400">${startIdx + i + 1}</td>
+          <td class="py-2 pr-3 font-mono text-xs font-semibold">${x.gen || x.sku}</td>
+          <td class="py-2 pr-3 font-medium">${x.name}</td>
+          <td class="py-2 pr-3 text-xs text-slate-500">${x.l3 || '-'}</td>
+          <td class="py-2 pr-3 text-xs font-mono">${x.bins || '-'}</td>
+          <td class="py-2 text-right font-bold text-orange-600 whitespace-nowrap">${num(x.qty)} pcs</td>
+        </tr>`).join('')
+        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada artikel Generic yang belum terdisplay.</td></tr>';
     };
 
     // ---------- Render Cek Diskon ----------
