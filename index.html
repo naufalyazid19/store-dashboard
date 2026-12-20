@@ -63,6 +63,61 @@
     @media (max-width: 640px) {
       input, select { font-size: 16px !important; }
     }
+    /* Animasi Landing Page */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes blobDrift {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(28px, -18px) scale(1.06); }
+      66% { transform: translate(-20px, 16px) scale(0.95); }
+    }
+    .anim-fade-up {
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .anim-delay-1 { animation-delay: 0.08s; }
+    .anim-delay-2 { animation-delay: 0.18s; }
+    .anim-delay-3 { animation-delay: 0.28s; }
+    .anim-delay-4 { animation-delay: 0.38s; }
+    .anim-float { animation: floatSlow 3.6s ease-in-out infinite; }
+    .anim-float-delay { animation: floatSlow 3.6s ease-in-out 1.2s infinite; }
+    .anim-blob-1 { animation: blobDrift 14s ease-in-out infinite; }
+    .anim-blob-2 { animation: blobDrift 18s ease-in-out 3s infinite reverse; }
+    .upload-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .upload-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 35px -12px rgba(11, 37, 58, 0.14);
+    }
+    /* Animasi Burung Mengikuti Kursor */
+    @keyframes wingFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.35); }
+    }
+    .bird-follower {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 45;
+      transform: translate(-100px, -100px);
+      will-change: transform;
+      filter: drop-shadow(0 4px 8px rgba(11, 37, 58, 0.18));
+      transition: opacity 0.3s ease;
+    }
+    .bird-wing {
+      transform-origin: 16px 16px;
+      animation: wingFlap 0.38s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen overflow-x-hidden">
@@ -71,44 +126,60 @@
   <div id="toast-container" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- LANDING PAGE -->
-  <div id="landing-page" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 sm:py-12 bg-gradient-to-br from-slate-50 via-white to-orange-50">
-    <div class="max-w-4xl w-full text-center space-y-5 sm:space-y-6">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold tracking-wide">
-        <span class="w-2 h-2 rounded-full bg-orange-600"></span>
+  <div id="landing-page" class="relative overflow-hidden min-h-screen flex flex-col justify-center items-center px-4 py-8 sm:py-12 bg-gradient-to-br from-slate-50 via-white to-orange-50">
+    <!-- Burung Pengikut Kursor (khusus Landing Page) -->
+    <div id="cursor-bird" class="bird-follower hidden sm:block" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+        <path class="bird-wing" d="M16 17C11 10 5 10 2 14C6 14 10 16 16 19C22 16 26 14 30 14C27 10 21 10 16 17Z" fill="#0B253A" />
+        <path d="M16 16.5C14.8 16.5 13.8 17.5 13.8 18.8C13.8 20.1 14.8 21.1 16 21.1C17.2 21.1 18.2 20.1 18.2 18.8C18.2 17.5 17.2 16.5 16 16.5Z" fill="#F5B81E" />
+        <path d="M18 18.2L20.8 18.8L18 19.6Z" fill="#D99B0E" />
+      </svg>
+    </div>
+
+    <!-- Dekorasi Ambient Background -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-orange-200/40 blur-3xl anim-blob-1"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#1C4E6C]/20 blur-3xl anim-blob-2"></div>
+
+    <div class="relative z-10 max-w-4xl w-full text-center space-y-5 sm:space-y-6">
+      <div class="anim-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold tracking-wide shadow-sm">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-600"></span>
+        </span>
         <span id="landing-store-label">2152 - EIGER Store Pemuda Kebumen</span>
       </div>
-      <h1 class="text-2xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+      <h1 class="anim-fade-up anim-delay-1 text-2xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
         DSR &amp; Inventory <span class="text-orange-600">Analytics Portal</span>
       </h1>
-      <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+      <p class="anim-fade-up anim-delay-2 text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
         Unggah file <strong>Item DSR</strong> atau <strong>Inventory View by Bin</strong> (.xlsx / .csv) untuk melihat analisis Brutto, Target &amp; Achievement real-time, EAC Member, serta Detention Stock.
       </p>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-2 sm:pt-4 text-left">
+      <div class="anim-fade-up anim-delay-3 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-2 sm:pt-4 text-left">
         <!-- Upload Item DSR -->
-        <label class="card cursor-pointer group bg-white border-2 border-dashed border-orange-300 hover:border-orange-500 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center text-center">
+        <label class="card upload-card cursor-pointer group bg-white/95 backdrop-blur-sm border-2 border-dashed border-orange-300 hover:border-orange-500 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
           <input id="landing-dsr-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
-          <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl mb-3 sm:mb-4 group-hover:scale-105 transition">📊</div>
+          <div class="anim-float w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform duration-300">📊</div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Upload Item DSR</h2>
           <p class="text-xs text-slate-500 mt-1 mb-4 sm:mb-5">Format Excel/CSV Item DSR Report</p>
-          <span class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 rounded-xl bg-orange-600 text-white text-sm font-semibold group-hover:bg-orange-700 transition">
+          <span class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 rounded-xl bg-orange-600 text-white text-sm font-semibold group-hover:bg-orange-700 transition shadow-sm">
             Pilih File Item DSR
           </span>
         </label>
 
         <!-- Upload Inventory -->
-        <label class="card cursor-pointer group bg-white border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center text-center">
+        <label class="card upload-card cursor-pointer group bg-white/95 backdrop-blur-sm border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
           <input id="landing-inv-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
-          <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-2xl mb-3 sm:mb-4 group-hover:scale-105 transition">📦</div>
+          <div class="anim-float-delay w-14 h-14 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-2xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform duration-300">📦</div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Upload Inventory</h2>
           <p class="text-xs text-slate-500 mt-1 mb-4 sm:mb-5">Format Excel/CSV View by Bin</p>
-          <span class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 rounded-xl bg-slate-800 text-white text-sm font-semibold group-hover:bg-slate-900 transition">
+          <span class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 rounded-xl bg-slate-800 text-white text-sm font-semibold group-hover:bg-slate-900 transition shadow-sm">
             Pilih File Inventory
           </span>
         </label>
       </div>
 
-      <div class="pt-2">
+      <div class="anim-fade-up anim-delay-4 pt-2">
         <button id="btn-enter-dashboard" class="py-2.5 px-4 text-sm font-medium text-slate-500 hover:text-orange-600 transition underline underline-offset-4">
           Masuk ke Dashboard Kosong
         </button>
@@ -2201,6 +2272,38 @@
         showToast('Gagal membuat file PDF.', false);
       }
     });
+
+    // ---------- Cursor Bird Follower (Landing Page) ----------
+    (() => {
+      const bird = document.getElementById('cursor-bird');
+      const landing = document.getElementById('landing-page');
+      if (!bird || !landing) return;
+      let targetX = window.innerWidth * 0.5;
+      let targetY = window.innerHeight * 0.35;
+      let birdX = targetX;
+      let birdY = targetY;
+
+      document.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      });
+
+      const animateBird = () => {
+        const isLandingVisible = !landing.classList.contains('hidden');
+        bird.style.opacity = isLandingVisible ? '1' : '0';
+        if (isLandingVisible) {
+          const dx = (targetX + 18) - birdX;
+          const dy = (targetY - 18) - birdY;
+          birdX += dx * 0.08;
+          birdY += dy * 0.08;
+          const tilt = Math.max(-22, Math.min(22, dy * 0.6));
+          const flip = dx < -2 ? -1 : 1;
+          bird.style.transform = `translate(${birdX}px, ${birdY}px) rotate(${tilt}deg) scaleX(${flip})`;
+        }
+        requestAnimationFrame(animateBird);
+      };
+      requestAnimationFrame(animateBird);
+    })();
   </script>
 </body>
 </html>
