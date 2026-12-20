@@ -874,8 +874,14 @@
         return null;
       }
     };
-    invState = loadCache('eiger_inv_cache');
-    discState = loadCache('eiger_disc_cache');
+    // Pastikan dashboard selalu dimulai kosong sebelum file diunggah
+    try {
+      localStorage.removeItem('eiger_inv_cache');
+      localStorage.removeItem('eiger_disc_cache');
+      sessionStorage.removeItem('eiger_last_page');
+    } catch {}
+    invState = null;
+    discState = null;
 
     const getTargets = () => {
       try { return JSON.parse(localStorage.getItem('eiger2152_targets') || '{}'); }
@@ -1366,7 +1372,6 @@
             genItems: genUndisplayedItems.map((x) => ({ ...x, qty: x.detQty })),
             allVars: varsInStock
           };
-          saveCache('eiger_inv_cache', invState);
           showToast(`Inventory berhasil dimuat: ${file.name}`);
           openPage('inventory-analysis');
         } catch (err) {
@@ -1436,7 +1441,6 @@
           }
 
           discState = { fileName: file.name, count, skuMap, genMap };
-          saveCache('eiger_disc_cache', discState);
           discCurrentPage = 1;
           showToast(`Master Diskon dimuat: ${num(count)} item dari ${file.name}`);
           renderCekDiskon();
@@ -2197,11 +2201,6 @@
         showToast('Gagal membuat file PDF.', false);
       }
     });
-
-    try {
-      const lastPage = sessionStorage.getItem('eiger_last_page');
-      if (lastPage && pageMeta[lastPage]) openPage(lastPage);
-    } catch {}
   </script>
 </body>
 </html>
