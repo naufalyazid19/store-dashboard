@@ -124,6 +124,7 @@
           <div id="acc-inv" class="mt-1 pl-2 space-y-1">
             <button data-page="inventory-analysis" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Inventory Analysis</button>
             <button data-page="detention-stock" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Detention Stock</button>
+            <button data-page="cek-diskon" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Cek Diskon</button>
             <button data-page="upload-inv" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">Upload Inventory</button>
           </div>
         </div>
@@ -259,6 +260,7 @@
         <section id="page-salesperson-analysis" class="page-section hidden space-y-5 sm:space-y-6">
           <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
             <h3 class="text-sm font-bold text-slate-900 mb-3">Sales Brutto per Sales Person (Input Target Real-Time)</h3>
+            <div id="sp-shared-info" class="hidden mb-3 text-xs text-slate-600 bg-orange-50 border border-orange-200 rounded-xl px-3.5 py-2.5"></div>
 
             <!-- Mobile Card View (anti menumpuk di HP) -->
             <div id="cards-sp-mobile" class="space-y-3 md:hidden">
@@ -341,6 +343,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="card bg-white border border-slate-200 rounded-2xl p-5">
               <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 MC LVL 3 Dibeli Member</h3>
+              <div class="h-56 mb-4"><canvas id="chart-eac-mc3"></canvas></div>
               <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                   <thead class="text-xs text-slate-500 border-b border-slate-200">
@@ -354,6 +357,7 @@
             </div>
             <div class="card bg-white border border-slate-200 rounded-2xl p-5">
               <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 MC LVL 4 Dibeli Member</h3>
+              <div class="h-56 mb-4"><canvas id="chart-eac-mc4"></canvas></div>
               <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                   <thead class="text-xs text-slate-500 border-b border-slate-200">
@@ -400,6 +404,17 @@
             <div class="card bg-white border border-slate-200 rounded-2xl p-5">
               <div class="text-xs text-slate-500">Total Qty Stock (Semua Artikel)</div>
               <div id="inv-kpi-qty" class="text-2xl font-extrabold text-orange-600 mt-1">0 pcs</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Proporsi Stock per MC LVL 3 (Qty)</h3>
+              <div class="h-64"><canvas id="chart-inv-mc3-pie"></canvas></div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Top 10 Stock per MC LVL 4 (Qty)</h3>
+              <div class="h-64"><canvas id="chart-inv-mc4-bar"></canvas></div>
             </div>
           </div>
 
@@ -490,12 +505,12 @@
               <table class="w-full text-sm min-w-[600px]">
                 <thead class="text-xs text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th class="py-2.5 text-left">#</th>
-                    <th class="py-2.5 text-left">Generic</th>
-                    <th class="py-2.5 text-left">Nama Produk</th>
-                    <th class="py-2.5 text-left">Kategori (MC LVL)</th>
-                    <th class="py-2.5 text-left">Bin Warehouse</th>
-                    <th class="py-2.5 text-right">Qty</th>
+                    <th class="py-2 text-left">#</th>
+                    <th class="py-2 text-left">Generic</th>
+                    <th class="py-2 text-left">Nama Produk</th>
+                    <th class="py-2 text-left">Kategori (MC LVL)</th>
+                    <th class="py-2 text-left">Bin Warehouse</th>
+                    <th class="py-2 text-right">Qty</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-detention" class="divide-y divide-slate-100">
@@ -527,6 +542,92 @@
               <button id="btn-inv-clear" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold hover:bg-slate-100 transition">
                 Kosongkan Data Inventory
               </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 9: CEK DISKON -->
+        <section id="page-cek-diskon" class="page-section hidden space-y-5 sm:space-y-6">
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Upload File Master Diskon (Head Office)</h2>
+              <p id="disc-file-info" class="text-xs text-slate-500 mt-1">Belum ada file Master Diskon yang diunggah. Sistem mencocokkan SKU / Generic dengan stok toko dari file Inventory.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700 transition">
+                Pilih File Master Diskon
+                <input id="input-master-diskon" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+              <button id="btn-disc-clear" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold hover:bg-slate-100 transition">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs text-slate-500 font-medium">Total Item Master Diskon</div>
+              <div id="disc-kpi-master" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs text-slate-500 font-medium">SKU Toko Terkena Diskon</div>
+              <div id="disc-kpi-matched" class="text-xl sm:text-2xl font-extrabold text-orange-600 mt-1">0</div>
+            </div>
+            <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs text-slate-500 font-medium">Total Qty Stok Terkena Diskon</div>
+              <div id="disc-kpi-qty" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">0 pcs</div>
+            </div>
+          </div>
+
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Daftar Produk Toko Terkena Diskon</h3>
+                <p id="disc-table-subtitle" class="text-xs text-slate-500">Menampilkan 0 item</p>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                <select id="disc-page-size" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
+                  <option value="10">10 / hal</option>
+                  <option value="20">20 / hal</option>
+                  <option value="50">50 / hal</option>
+                  <option value="100">100 / hal</option>
+                </select>
+                <input id="disc-search" type="text" placeholder="Cari SKU, generic, nama, atau promo..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-56" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+              <!-- Mobile Card View (anti menumpuk di HP) -->
+              <div id="cards-cek-diskon-mobile" class="space-y-3 md:hidden">
+                <div class="py-6 text-center text-slate-400 text-sm">Unggah file Inventory dan Master Diskon untuk melihat hasil pencocokan.</div>
+              </div>
+
+              <!-- Desktop/Tablet Table View -->
+              <table class="hidden md:table w-full text-sm min-w-[920px]">
+                <thead class="text-xs text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 pr-3 text-left">#</th>
+                    <th class="py-2.5 pr-3 text-left">SKU / Generic</th>
+                    <th class="py-2.5 pr-3 text-left">Nama Produk</th>
+                    <th class="py-2.5 pr-3 text-left">Bin</th>
+                    <th class="py-2.5 pr-3 text-right">Harga Normal</th>
+                    <th class="py-2.5 px-3 text-center">Diskon</th>
+                    <th class="py-2.5 pr-3 text-right">Harga Diskon</th>
+                    <th class="py-2.5 text-right">Qty Stok</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cek-diskon" class="divide-y divide-slate-100">
+                  <tr><td colspan="8" class="py-6 text-center text-slate-400">Unggah file Inventory dan Master Diskon untuk melihat hasil pencocokan.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 text-xs">
+              <span id="disc-page-info" class="text-slate-500">Halaman 1 dari 1</span>
+              <div class="flex gap-2 w-full sm:w-auto">
+                <button id="disc-prev-page" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 disabled:opacity-40" disabled>← Prev</button>
+                <button id="disc-next-page" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 disabled:opacity-40" disabled>Next →</button>
+              </div>
             </div>
           </div>
         </section>
@@ -565,9 +666,31 @@
     });
     let dsrState = EMPTY_DSR();
     let invState = null;
+    let discState = null;
     let detPageSize = 10;
     let detCurrentPage = 1;
+    let discPageSize = 10;
+    let discCurrentPage = 1;
     let charts = {};
+
+    const saveCache = (key, data) => {
+      try {
+        if (data === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(data));
+      } catch (err) {
+        console.warn('Cache penuh/tidak tersedia:', key, err);
+      }
+    };
+    const loadCache = (key) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    };
+    invState = loadCache('eiger_inv_cache');
+    discState = loadCache('eiger_disc_cache');
 
     const getTargets = () => {
       try { return JSON.parse(localStorage.getItem('eiger2152_targets') || '{}'); }
@@ -597,6 +720,7 @@
       'upload-dsr': ['Upload Item DSR', 'Unggah file Excel/CSV Item DSR Report'],
       'inventory-analysis': ['Inventory Analysis', 'Ringkasan seluruh stok berdasarkan MC LVL 3 & 4'],
       'detention-stock': ['Detention Stock', 'Filter barang belum terdisplay (tanpa 98, 81, dacron, voucher, paperbag)'],
+      'cek-diskon': ['Cek Diskon', 'Filter stok toko berdasarkan file Master Diskon Head Office'],
       'upload-inv': ['Upload Inventory', 'Unggah file Excel/CSV View by Bin']
     };
     const openPage = (page) => {
@@ -610,6 +734,7 @@
       const meta = pageMeta[page] || ['Dashboard', ''];
       document.getElementById('page-title').textContent = meta[0];
       document.getElementById('page-subtitle').textContent = meta[1];
+      try { sessionStorage.setItem('eiger_last_page', page); } catch {}
 
       // Tutup drawer sidebar di layar mobile setelah memilih menu
       if (window.innerWidth < 1024) {
@@ -622,6 +747,7 @@
       if (page === 'eac-analysis') renderEac();
       if (page === 'inventory-analysis') renderInventory();
       if (page === 'detention-stock') renderDetentionStock();
+      if (page === 'cek-diskon') renderCekDiskon();
     };
     const destroyChart = (key) => {
       if (charts[key]) {
@@ -724,6 +850,9 @@
           const trxSet = new Set();
           const promoTrxSet = new Set();
           const mc3Map = {}, mc4Map = {}, spMap = {}, promoMap = {};
+          let sharedGross = 0, sharedQty = 0;
+          const sharedTrxSet = new Set();
+          const sharedTypes = new Set();
           const omni = { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 };
           let eacGross = 0, eacQty = 0, nonGross = 0;
           const eacTrx = new Set(), nonTrx = new Set(), memMap = {}, eacMc3 = {}, eacMc4 = {};
@@ -774,30 +903,66 @@
             mc4Map[`${l3}||${l4}`] = mc4Map[`${l3}||${l4}`] || { l3, l4, gross: 0, qty: 0 };
             mc4Map[`${l3}||${l4}`].gross += g; mc4Map[`${l3}||${l4}`].qty += q;
 
-            spMap[sp] = spMap[sp] || { name: sp, gross: 0, qty: 0, trx: new Set() };
-            spMap[sp].gross += g; spMap[sp].qty += q; spMap[sp].trx.add(invNo);
+            const isWalkIn = /walk\s*in/i.test(txType) || !txType;
+            if (isWalkIn) {
+              spMap[sp] = spMap[sp] || { name: sp, gross: 0, qty: 0, trx: new Set() };
+              spMap[sp].gross += g; spMap[sp].qty += q; spMap[sp].trx.add(invNo);
+            } else {
+              sharedGross += g;
+              sharedQty += q;
+              sharedTrxSet.add(invNo);
+              sharedTypes.add(txType);
+            }
 
             const isMember = Boolean(cust || phone);
             if (isMember) {
-              eacGross += g; eacQty += q; eacTrx.add(invNo);
-              const mk = cust || phone;
-              memMap[mk] = memMap[mk] || { name: mk, gross: 0, qty: 0, trx: new Set() };
-              memMap[mk].gross += g; memMap[mk].qty += q; memMap[mk].trx.add(invNo);
+              eacGross += g;
+              eacQty += q;
+              eacTrx.add(invNo);
+              const mKey = cust || phone;
+              memMap[mKey] = memMap[mKey] || { name: cust || phone, gross: 0, qty: 0, trx: new Set() };
+              memMap[mKey].gross += g;
+              memMap[mKey].qty += q;
+              memMap[mKey].trx.add(invNo);
               eacMc3[l3] = eacMc3[l3] || { name: l3, gross: 0, qty: 0 };
-              eacMc3[l3].gross += g; eacMc3[l3].qty += q;
+              eacMc3[l3].gross += g;
+              eacMc3[l3].qty += q;
               eacMc4[l4] = eacMc4[l4] || { name: l4, gross: 0, qty: 0 };
-              eacMc4[l4].gross += g; eacMc4[l4].qty += q;
+              eacMc4[l4].gross += g;
+              eacMc4[l4].qty += q;
             } else {
-              nonGross += g; nonTrx.add(invNo);
+              nonGross += g;
+              nonTrx.add(invNo);
             }
           }
+
+          const spCount = Object.keys(spMap).length;
+          const sharedPerSpGross = spCount > 0 ? sharedGross / spCount : 0;
+          const spList = Object.values(spMap)
+            .map((x) => ({
+              name: x.name,
+              gross: x.gross + sharedPerSpGross,
+              qty: x.qty,
+              trx: x.trx.size,
+              walkInGross: x.gross,
+              sharedGross: sharedPerSpGross
+            }))
+            .sort((a, b) => b.gross - a.gross);
 
           dsrState = {
             gross, promo, promoSalesGross, promoTrx: promoTrxSet.size, qty, trx: trxSet.size, period: file.name,
             store: storeInfo,
             mc3: Object.values(mc3Map).sort((a, b) => b.gross - a.gross),
             mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
-            sp: Object.values(spMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.gross - a.gross),
+            sp: spList,
+            spShared: {
+              gross: sharedGross,
+              qty: sharedQty,
+              trx: sharedTrxSet.size,
+              perSpGross: sharedPerSpGross,
+              count: spCount,
+              types: Array.from(sharedTypes)
+            },
             promos: Object.values(promoMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.val - a.val),
             omni,
             eac: {
@@ -838,7 +1003,7 @@
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
           let hIdx = rows.findIndex((r) => r.some((c) => /sku|article|item/i.test(String(c))) && r.some((c) => /qty|stock|quantity/i.test(String(c))));
           if (hIdx < 0) hIdx = 0;
-          const headers = rows[hIdx].map((h) => String(h).trim().toLowerCase());
+          const headers = (rows[hIdx] || []).map((h) => String(h ?? '').trim().toLowerCase());
           const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
 
           const cSku = col('sku', 'article no', 'material', 'item code');
@@ -855,7 +1020,7 @@
           const varMap = {}, genMap = {}, varColorMap = {}, mc3Map = {}, mc4Map = {};
 
           for (let i = hIdx + 1; i < rows.length; i++) {
-            const r = rows[i];
+            const r = rows[i] || [];
             const sku = String(cSku >= 0 ? (r[cSku] ?? '') : '').trim();
             if (!sku || /^total$/i.test(sku)) continue;
             const gen = String(cGen >= 0 ? (r[cGen] ?? '') : '').trim() || sku.slice(0, 9);
@@ -961,13 +1126,101 @@
             genUndisplayedQty: genUndisplayedItems.reduce((s, x) => s + x.detQty, 0),
             varItems: varUndisplayedItems.map((x) => ({ ...x, qty: x.detQty })),
             varDetentionItems: varDetentionOnlyItems.map((x) => ({ ...x, qty: x.detQty })),
-            genItems: genUndisplayedItems.map((x) => ({ ...x, qty: x.detQty }))
+            genItems: genUndisplayedItems.map((x) => ({ ...x, qty: x.detQty })),
+            allVars: varsInStock
           };
+          saveCache('eiger_inv_cache', invState);
           showToast(`Inventory berhasil dimuat: ${file.name}`);
           openPage('inventory-analysis');
         } catch (err) {
           console.error(err);
-          showToast('Gagal membaca file Inventory.', false);
+          showToast('Gagal membaca file Inventory: ' + (err?.message || 'Format tidak didukung'), false);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    // ---------- Master Diskon Parser ----------
+    const parseMasterDiskonFile = (file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          let hIdx = rows.findIndex((r) => r.some((c) => /sku|article|generic|kode|material|item/i.test(String(c))));
+          if (hIdx < 0) hIdx = 0;
+          const headers = (rows[hIdx] || []).map((h) => String(h ?? '').trim().toLowerCase());
+          const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
+          const cSku = col('sku', 'article no', 'article', 'material', 'item code', 'kode barang', 'kode');
+          const cGen = col('generic', 'gen code');
+          const cDisc = col('diskon', 'discount', 'disc', '%', 'promo', 'program', 'keterangan', 'remark');
+          const cBasePrice = col('loc amount', 'harga normal', 'harga awal', 'normal price', 'rsp', 'srp', 'price', 'harga jual', 'harga');
+          const cPrice = col('netto', 'harga promo', 'net price', 'special price', 'harga diskon', 'harga akhir', 'after disc', 'promo price');
+
+          const skuMap = {};
+          const genMap = {};
+          let count = 0;
+
+          const normCode = (v) => String(v ?? '').trim().toUpperCase().replace(/\s+/g, '');
+
+          for (let i = hIdx + 1; i < rows.length; i++) {
+            const r = rows[i] || [];
+            const rawSku = normCode(cSku >= 0 ? r[cSku] : '');
+            const rawGen = normCode(cGen >= 0 ? r[cGen] : '');
+            if (!rawSku && !rawGen) continue;
+            if (/^TOTAL$/i.test(rawSku) || /^TOTAL$/i.test(rawGen)) continue;
+
+            const rawDisc = cDisc >= 0 ? String(r[cDisc] ?? '').trim() : '';
+            const basePrice = cBasePrice >= 0 && cBasePrice !== cPrice ? toNum(r[cBasePrice]) : 0;
+            let discPrice = cPrice >= 0 ? toNum(r[cPrice]) : 0;
+
+            // Ekstrak angka persen diskon jika ada (misal: "30%", "Disc 20%", atau 0.3)
+            let discPct = 0;
+            const pctMatch = rawDisc.match(/(\d+(?:[.,]\d+)?)\s*%/);
+            if (pctMatch) {
+              discPct = parseFloat(pctMatch[1].replace(',', '.'));
+            } else if (/^\d+(?:[.,]\d+)?$/.test(rawDisc)) {
+              const dv = parseFloat(rawDisc.replace(',', '.'));
+              discPct = dv > 0 && dv < 1 ? dv * 100 : dv;
+            }
+
+            // Lengkapi otomatis jika hanya 2 dari 3 komponen harga/persen yang tersedia
+            if (!discPct && basePrice > 0 && discPrice > 0 && discPrice < basePrice) {
+              discPct = ((basePrice - discPrice) / basePrice) * 100;
+            }
+            if (!discPrice && basePrice > 0 && discPct > 0 && discPct <= 100) {
+              discPrice = basePrice * (1 - discPct / 100);
+            }
+
+            const entry = {
+              label: rawDisc || (discPct > 0 ? `Diskon ${discPct.toFixed(0)}%` : 'Terdaftar Master Diskon'),
+              basePrice,
+              discPrice,
+              discPct
+            };
+
+            if (rawSku) {
+              skuMap[rawSku] = entry;
+              const noZero = rawSku.replace(/^0+/, '');
+              if (noZero) skuMap[noZero] = entry;
+              if (rawSku.length >= 9 && !genMap[rawSku.slice(0, 9)]) genMap[rawSku.slice(0, 9)] = entry;
+            }
+            if (rawGen) {
+              genMap[rawGen] = entry;
+              const noZeroGen = rawGen.replace(/^0+/, '');
+              if (noZeroGen) genMap[noZeroGen] = entry;
+            }
+            count++;
+          }
+
+          discState = { fileName: file.name, count, skuMap, genMap };
+          saveCache('eiger_disc_cache', discState);
+          discCurrentPage = 1;
+          showToast(`Master Diskon dimuat: ${num(count)} item dari ${file.name}`);
+          renderCekDiskon();
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Master Diskon.', false);
         }
       };
       reader.readAsArrayBuffer(file);
@@ -1188,6 +1441,17 @@
       const targets = getTargets().sp || {};
       const tbody = document.getElementById('tbody-sp');
       const mobileBox = document.getElementById('cards-sp-mobile');
+      const sharedInfoEl = document.getElementById('sp-shared-info');
+      const sh = dsrState.spShared;
+      if (sharedInfoEl) {
+        if (sh && sh.gross > 0 && sh.count > 0) {
+          sharedInfoEl.classList.remove('hidden');
+          sharedInfoEl.innerHTML = `Transaksi <strong>${sh.types.join(', ')}</strong> sebesar <strong>${rp(sh.gross)}</strong> (${num(sh.trx)} trx) telah dibagi rata ke <strong>${sh.count} sales person</strong> (<strong>+${rp(sh.perSpGross)}</strong> / orang).`;
+        } else {
+          sharedInfoEl.classList.add('hidden');
+          sharedInfoEl.innerHTML = '';
+        }
+      }
       if (!dsrState.sp.length) {
         tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
         if (mobileBox) mobileBox.innerHTML = '<div class="py-6 text-center text-slate-400 text-sm">Belum ada data.</div>';
@@ -1197,13 +1461,15 @@
         const t = toNum(targets[x.name]);
         const ach = t > 0 ? (x.gross / t) * 100 : 0;
         const gap = x.gross - t;
+        const trxDisp = Number.isInteger(x.trx) ? num(x.trx) : x.trx.toFixed(1).replace('.', ',');
+        const qtyDisp = Number.isInteger(x.qty) ? num(x.qty) : x.qty.toFixed(1).replace('.', ',');
         return `<tr>
           <td class="py-2.5 font-semibold">${x.name}</td>
           <td class="py-2.5 text-right font-semibold">${rp(x.gross)}</td>
-          <td class="py-2.5 text-right">${num(x.qty)}</td>
-          <td class="py-2.5 text-right">${num(x.trx)}</td>
+          <td class="py-2.5 text-right">${qtyDisp}</td>
+          <td class="py-2.5 text-right">${trxDisp}</td>
           <td class="py-2.5 text-right">${(x.trx ? x.qty / x.trx : 0).toFixed(2)}</td>
-          <td class="py-2.5 text-right">${rp(x.trx ? x.gross / x.trx : 0)}</td>
+          <td class="py-2.5 text-right">${rp(x.trx ? (x.walkInGross ?? x.gross) / x.trx : 0)}</td>
           <td class="py-2.5 text-right"><input data-sp="${x.name}" type="number" min="0" value="${t || ''}" placeholder="0" class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right" /></td>
           <td data-sp-ach="${x.name}" class="py-2.5 text-right font-semibold text-orange-600">${t > 0 ? `${ach.toFixed(1)}%` : '—'}</td>
           <td data-sp-gap="${x.name}" class="py-2.5 text-right font-semibold ${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}">${t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : '—'}</td>
@@ -1216,14 +1482,16 @@
           const ach = t > 0 ? (x.gross / t) * 100 : 0;
           const gap = x.gross - t;
           const upt = (x.trx ? x.qty / x.trx : 0).toFixed(2);
-          const basket = rp(x.trx ? x.gross / x.trx : 0);
+          const basket = rp(x.trx ? (x.walkInGross ?? x.gross) / x.trx : 0);
+          const trxDisp = Number.isInteger(x.trx) ? num(x.trx) : x.trx.toFixed(1).replace('.', ',');
+          const qtyDisp = Number.isInteger(x.qty) ? num(x.qty) : x.qty.toFixed(1).replace('.', ',');
           return `<div class="subcard bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div class="font-bold text-slate-900 text-sm leading-snug">${x.name}</div>
               <div class="text-sm font-extrabold text-orange-600 whitespace-nowrap">${rp(x.gross)}</div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center bg-white/70 rounded-xl p-2 border border-slate-200/70">
-              <div><div class="text-[10px] text-slate-500">Qty / Trx</div><div class="text-xs font-bold">${num(x.qty)} / ${num(x.trx)}</div></div>
+              <div><div class="text-[10px] text-slate-500">Qty / Trx</div><div class="text-xs font-bold">${qtyDisp} / ${trxDisp}</div></div>
               <div><div class="text-[10px] text-slate-500">UPT</div><div class="text-xs font-bold">${upt}</div></div>
               <div><div class="text-[10px] text-slate-500">Basket</div><div class="text-xs font-bold truncate">${basket}</div></div>
             </div>
@@ -1301,6 +1569,36 @@
         data: { labels: ['Member EAC', 'Non-Member'], datasets: [{ data: [e.gross, e.nonGross], backgroundColor: ['#ea580c', '#cbd5e1'] }] },
         options: { responsive: true, maintainAspectRatio: false }
       });
+
+      destroyChart('eacMc3');
+      charts.eacMc3 = new Chart(document.getElementById('chart-eac-mc3'), {
+        type: 'bar',
+        data: {
+          labels: e.mc3.map((m) => m.name),
+          datasets: [{ label: 'Qty (pcs)', data: e.mc3.map((m) => m.qty), backgroundColor: '#ea580c', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      destroyChart('eacMc4');
+      charts.eacMc4 = new Chart(document.getElementById('chart-eac-mc4'), {
+        type: 'bar',
+        data: {
+          labels: e.mc4.map((m) => m.name),
+          datasets: [{ label: 'Qty (pcs)', data: e.mc4.map((m) => m.qty), backgroundColor: '#0f172a', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
     };
 
     // ---------- Render Inventory ----------
@@ -1310,6 +1608,56 @@
       document.getElementById('inv-kpi-var-color').textContent = `Generic + Warna: ${num(invState.totalVarColor ?? 0)}`;
       document.getElementById('inv-kpi-gen').textContent = num(invState.totalGen);
       document.getElementById('inv-kpi-qty').textContent = `${num(invState.totalQty)} pcs`;
+
+      const palette = ['#ea580c', '#f97316', '#fb923c', '#0f172a', '#475569', '#0d9488', '#64748b', '#94a3b8'];
+      const mc3Top = invState.mc3.slice(0, 6);
+      const mc3Other = invState.mc3.slice(6);
+      const mc3PieItems = mc3Other.length
+        ? [...mc3Top, { name: 'Lainnya', qty: mc3Other.reduce((s, x) => s + x.qty, 0) }]
+        : mc3Top;
+
+      destroyChart('invMc3Pie');
+      charts.invMc3Pie = new Chart(document.getElementById('chart-inv-mc3-pie'), {
+        type: 'doughnut',
+        data: {
+          labels: mc3PieItems.map((x) => x.name),
+          datasets: [{
+            data: mc3PieItems.map((x) => x.qty),
+            backgroundColor: mc3PieItems.map((_, idx) => palette[idx % palette.length])
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const pct = invState.totalQty ? ((ctx.parsed / invState.totalQty) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${num(ctx.parsed)} pcs (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const mc4Top10 = invState.mc4.slice(0, 10);
+      destroyChart('invMc4Bar');
+      charts.invMc4Bar = new Chart(document.getElementById('chart-inv-mc4-bar'), {
+        type: 'bar',
+        data: {
+          labels: mc4Top10.map((x) => x.name),
+          datasets: [{ label: 'Qty Stock (pcs)', data: mc4Top10.map((x) => x.qty), backgroundColor: '#ea580c', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+
       document.getElementById('tbody-inv-mc3').innerHTML = invState.mc3.map((x) => `
         <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
       document.getElementById('tbody-inv-mc4').innerHTML = invState.mc4.map((x) => `
@@ -1360,27 +1708,155 @@
         : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada item detention yang cocok.</td></tr>';
     };
 
-    // ---------- Event Bindings ----------
+    // ---------- Render Cek Diskon ----------
+    const renderCekDiskon = () => {
+      const infoEl = document.getElementById('disc-file-info');
+      const kpiMaster = document.getElementById('disc-kpi-master');
+      const kpiMatched = document.getElementById('disc-kpi-matched');
+      const kpiQty = document.getElementById('disc-kpi-qty');
+      const tbody = document.getElementById('tbody-cek-diskon');
+      const mobileBox = document.getElementById('cards-cek-diskon-mobile');
+
+      if (infoEl) {
+        infoEl.textContent = discState
+          ? `File aktif: ${discState.fileName} (${num(discState.count)} baris master diskon).`
+          : 'Belum ada file Master Diskon yang diunggah. Sistem mencocokkan SKU / Generic dengan stok toko dari file Inventory.';
+      }
+      if (kpiMaster) kpiMaster.textContent = num(discState?.count || 0);
+
+      if (!invState || !discState) {
+        if (kpiMatched) kpiMatched.textContent = '0';
+        if (kpiQty) kpiQty.textContent = '0 pcs';
+        document.getElementById('disc-table-subtitle').textContent = 'Menampilkan 0 item';
+        document.getElementById('disc-page-info').textContent = 'Halaman 1 dari 1';
+        document.getElementById('disc-prev-page').disabled = true;
+        document.getElementById('disc-next-page').disabled = true;
+        const emptyMsg = !invState
+          ? 'Unggah file Inventory dan Master Diskon untuk melihat hasil pencocokan.'
+          : 'Unggah file Master Diskon Head Office untuk mulai memfilter produk toko.';
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">${emptyMsg}</td></tr>`;
+        if (mobileBox) mobileBox.innerHTML = `<div class="py-6 text-center text-slate-400 text-sm">${emptyMsg}</div>`;
+        return;
+      }
+
+      const normCode = (v) => String(v ?? '').trim().toUpperCase().replace(/\s+/g, '');
+      const matched = (invState.allVars || [])
+        .map((x) => {
+          const skuKey = normCode(x.sku);
+          const genKey = normCode(x.gen);
+          const skuNoZero = skuKey.replace(/^0+/, '');
+          const genNoZero = genKey.replace(/^0+/, '');
+          const prefix9 = skuKey.length >= 9 ? skuKey.slice(0, 9) : '';
+          const discEntry =
+            discState.skuMap[skuKey] ||
+            (skuNoZero ? discState.skuMap[skuNoZero] : null) ||
+            discState.genMap[genKey] ||
+            (genNoZero ? discState.genMap[genNoZero] : null) ||
+            (prefix9 ? discState.genMap[prefix9] : null) ||
+            null;
+          if (!discEntry) return null;
+          const info = typeof discEntry === 'string'
+            ? { label: discEntry, basePrice: 0, discPrice: 0, discPct: 0 }
+            : discEntry;
+          return { ...x, ...info, discInfo: info.label };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.qty - a.qty);
+
+      const totalMatchedQty = matched.reduce((s, x) => s + (x.qty || 0), 0);
+      if (kpiMatched) kpiMatched.textContent = num(matched.length);
+      if (kpiQty) kpiQty.textContent = `${num(totalMatchedQty)} pcs`;
+
+      const q = (document.getElementById('disc-search')?.value || '').trim().toLowerCase();
+      const list = matched.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.discInfo}`.toLowerCase().includes(q));
+      const totalPages = Math.max(1, Math.ceil(list.length / discPageSize));
+      if (discCurrentPage > totalPages) discCurrentPage = totalPages;
+      if (discCurrentPage < 1) discCurrentPage = 1;
+      const startIdx = (discCurrentPage - 1) * discPageSize;
+      const pageItems = list.slice(startIdx, startIdx + discPageSize);
+
+      document.getElementById('disc-table-subtitle').textContent = list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} item` : 'Menampilkan 0 item';
+      document.getElementById('disc-page-info').textContent = `Halaman ${discCurrentPage} dari ${totalPages}`;
+      document.getElementById('disc-prev-page').disabled = discCurrentPage <= 1;
+      document.getElementById('disc-next-page').disabled = discCurrentPage >= totalPages;
+
+      const fmtPct = (v) => v > 0 ? `${Number(v).toFixed(v % 1 === 0 ? 0 : 1)}%` : '—';
+
+      if (tbody) {
+        tbody.innerHTML = pageItems.length ? pageItems.map((x, i) => `
+          <tr>
+            <td class="py-2.5 pr-3 text-slate-400 align-top">${startIdx + i + 1}</td>
+            <td class="py-2.5 pr-3 align-top">
+              <div class="font-mono text-xs font-semibold">${x.sku}</div>
+              <div class="font-mono text-[11px] text-slate-500">${x.gen || '-'}</div>
+            </td>
+            <td class="py-2.5 pr-3 font-medium align-top max-w-[240px]">${x.name}</td>
+            <td class="py-2.5 pr-3 text-xs font-mono align-top">${x.bins}</td>
+            <td class="py-2.5 pr-3 text-right align-top whitespace-nowrap text-slate-500 ${x.basePrice > 0 && x.discPrice > 0 ? 'line-through' : ''}">${x.basePrice > 0 ? rp(x.basePrice) : '—'}</td>
+            <td class="py-2.5 px-3 text-center align-top whitespace-nowrap">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">${x.discPct > 0 ? fmtPct(x.discPct) : x.discInfo}</span>
+            </td>
+            <td class="py-2.5 pr-3 text-right align-top whitespace-nowrap font-bold text-emerald-600">${x.discPrice > 0 ? rp(x.discPrice) : '—'}</td>
+            <td class="py-2.5 text-right align-top whitespace-nowrap font-semibold">${num(x.qty)} pcs</td>
+          </tr>`).join('')
+          : '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada produk toko yang cocok dengan Master Diskon.</td></tr>';
+      }
+
+      if (mobileBox) {
+        mobileBox.innerHTML = pageItems.length ? pageItems.map((x, i) => `
+          <div class="subcard bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] text-slate-400 font-semibold">#${startIdx + i + 1} · Bin: <span class="font-mono text-slate-600">${x.bins}</span></div>
+                <div class="font-mono text-xs font-bold text-slate-800">${x.sku}</div>
+                <div class="font-mono text-[11px] text-slate-500">${x.gen || '-'}</div>
+              </div>
+              <span class="shrink-0 inline-flex px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">${x.discPct > 0 ? fmtPct(x.discPct) : x.discInfo}</span>
+            </div>
+            <div class="text-sm font-medium text-slate-900 leading-snug">${x.name}</div>
+            <div class="grid grid-cols-3 gap-2 text-center bg-white/80 rounded-xl p-2 border border-slate-200/70">
+              <div>
+                <div class="text-[10px] text-slate-500">Normal</div>
+                <div class="text-xs font-semibold text-slate-600 ${x.basePrice > 0 && x.discPrice > 0 ? 'line-through' : ''}">${x.basePrice > 0 ? rp(x.basePrice) : '—'}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">Diskon</div>
+                <div class="text-xs font-bold text-emerald-600">${x.discPrice > 0 ? rp(x.discPrice) : '—'}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">Qty Stok</div>
+                <div class="text-xs font-bold text-slate-900">${num(x.qty)} pcs</div>
+              </div>
+            </div>
+          </div>`).join('')
+          : '<div class="py-6 text-center text-slate-400 text-sm">Tidak ada produk toko yang cocok dengan Master Diskon.</div>';
+      }
+    };
+
+    // ---------- Sidebar Controls ----------
+    let sidebarVisible = true;
     const setSidebarOpen = (open) => {
       const sidebar = document.getElementById('sidebar');
       const backdrop = document.getElementById('sidebar-backdrop');
       if (!sidebar) return;
-      if (window.innerWidth < 1024) {
+      if (window.innerWidth >= 1024) {
+        sidebarVisible = open;
+        sidebar.classList.toggle('hidden', !open);
+        sidebar.classList.remove('-translate-x-full');
+        backdrop?.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('hidden');
         sidebar.classList.toggle('-translate-x-full', !open);
         backdrop?.classList.toggle('hidden', !open);
-      } else {
-        sidebar.classList.toggle('hidden', !open);
-        backdrop?.classList.add('hidden');
       }
     };
-    let sidebarVisible = true;
+
     document.getElementById('btn-toggle-sidebar')?.addEventListener('click', () => {
-      if (window.innerWidth < 1024) {
-        const isClosed = document.getElementById('sidebar')?.classList.contains('-translate-x-full');
-        setSidebarOpen(Boolean(isClosed));
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(!sidebarVisible);
       } else {
-        sidebarVisible = !sidebarVisible;
-        setSidebarOpen(sidebarVisible);
+        const isClosed = document.getElementById('sidebar')?.classList.contains('-translate-x-full');
+        setSidebarOpen(isClosed);
       }
     });
     document.getElementById('btn-close-sidebar-mobile')?.addEventListener('click', () => setSidebarOpen(false));
@@ -1408,6 +1884,7 @@
     });
     document.getElementById('btn-enter-dashboard')?.addEventListener('click', () => openPage('sales-analysis'));
     document.getElementById('btn-back-home')?.addEventListener('click', () => {
+      try { sessionStorage.removeItem('eiger_last_page'); } catch {}
       document.getElementById('dashboard-app').classList.add('hidden');
       document.getElementById('landing-page').classList.remove('hidden');
       setSidebarOpen(false);
@@ -1435,6 +1912,7 @@
     });
     document.getElementById('btn-inv-clear')?.addEventListener('click', () => {
       invState = null;
+      saveCache('eiger_inv_cache', null);
       ['det-gen-total', 'det-gen-wh', 'det-gen-disp', 'det-gen-undisp'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.textContent = '0';
@@ -1453,6 +1931,29 @@
     document.getElementById('det-page-size')?.addEventListener('change', (e) => { detPageSize = Number(e.target.value) || 10; detCurrentPage = 1; renderDetentionStock(); });
     document.getElementById('det-prev-page')?.addEventListener('click', () => { if (detCurrentPage > 1) { detCurrentPage--; renderDetentionStock(); } });
     document.getElementById('det-next-page')?.addEventListener('click', () => { detCurrentPage++; renderDetentionStock(); });
+
+    document.getElementById('input-master-diskon')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) parseMasterDiskonFile(file);
+      e.target.value = '';
+    });
+    document.getElementById('btn-disc-clear')?.addEventListener('click', () => {
+      discState = null;
+      saveCache('eiger_disc_cache', null);
+      discCurrentPage = 1;
+      renderCekDiskon();
+      showToast('Data Master Diskon dikosongkan.');
+    });
+    document.getElementById('disc-search')?.addEventListener('input', () => { discCurrentPage = 1; renderCekDiskon(); });
+    document.getElementById('disc-page-size')?.addEventListener('change', (e) => { discPageSize = Number(e.target.value) || 10; discCurrentPage = 1; renderCekDiskon(); });
+    document.getElementById('disc-prev-page')?.addEventListener('click', () => { if (discCurrentPage > 1) { discCurrentPage--; renderCekDiskon(); } });
+    document.getElementById('disc-next-page')?.addEventListener('click', () => { discCurrentPage++; renderCekDiskon(); });
+
+    // Pulihkan halaman terakhir jika browser sempat reload
+    try {
+      const lastPage = sessionStorage.getItem('eiger_last_page');
+      if (lastPage && pageMeta[lastPage]) openPage(lastPage);
+    } catch {}
   </script>
 </body>
 </html>
