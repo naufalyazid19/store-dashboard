@@ -59,7 +59,6 @@
     html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1C4E6C !important; }
     .nav-active { background-color: #FEF9E7; color: #0B253A; font-weight: 700; border-left: 3px solid #F5B81E; }
     html.dark .nav-active { background-color: rgba(245, 184, 30, 0.16); color: #F5B81E; border-left: 3px solid #F5B81E; }
-    /* Perbaikan kenyamanan sentuh & cegah zoom otomatis iOS */
     input, select, button { touch-action: manipulation; }
     @media (max-width: 640px) {
       input, select { font-size: 16px !important; }
@@ -304,6 +303,60 @@
         <!-- PAGE 2: OMNICHANNEL -->
         <section id="page-omnichannel-analysis" class="page-section hidden space-y-6">
           <div id="omni-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Daftar Transaksi Omnichannel</h3>
+                <p id="omni-tx-subtitle" class="text-xs text-slate-500">Menampilkan 0 transaksi</p>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+                <select id="omni-channel-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
+                  <option value="ALL">Semua Channel</option>
+                  <option value="Eigerindo Voucher">Eigerindo Voucher</option>
+                  <option value="Endless Aisle">Endless Aisle</option>
+                  <option value="Tour &amp; Travel">Tour &amp; Travel</option>
+                  <option value="Tax Invoice">Tax Invoice</option>
+                </select>
+                <select id="omni-page-size" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
+                  <option value="10">10 / hal</option>
+                  <option value="20">20 / hal</option>
+                  <option value="50">50 / hal</option>
+                  <option value="100">100 / hal</option>
+                  <option value="ALL">Semua</option>
+                </select>
+                <input id="omni-search" type="text" placeholder="Cari invoice, customer, atau sales..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-56" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm min-w-[740px]">
+                <thead class="text-xs text-slate-500 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 pr-3 text-left">#</th>
+                    <th class="py-2.5 pr-3 text-left">Tanggal</th>
+                    <th class="py-2.5 pr-3 text-left">No. Invoice</th>
+                    <th class="py-2.5 pr-3 text-left">Channel</th>
+                    <th class="py-2.5 pr-3 text-left">Customer / Member</th>
+                    <th class="py-2.5 pr-3 text-left">Sales Person</th>
+                    <th class="py-2.5 pr-3 text-right">Qty</th>
+                    <th class="py-2.5 text-right">Brutto</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-omni-tx" class="divide-y divide-slate-100">
+                  <tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada transaksi omnichannel.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 text-xs">
+              <span id="omni-page-info" class="text-slate-500">Halaman 1 dari 1</span>
+              <div class="flex gap-2 w-full sm:w-auto">
+                <button id="omni-prev-page" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 disabled:opacity-40" disabled>← Prev</button>
+                <button id="omni-next-page" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-slate-300 disabled:opacity-40" disabled>Next →</button>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- PAGE 3: SALES PERSON -->
@@ -312,12 +365,10 @@
             <h3 class="text-sm font-bold text-slate-900 mb-3">Sales Brutto per Sales Person (Input Target Real-Time)</h3>
             <div id="sp-shared-info" class="hidden mb-3 text-xs text-slate-600 bg-orange-50 border border-orange-200 rounded-xl px-3.5 py-2.5"></div>
 
-            <!-- Mobile Card View (anti menumpuk di HP) -->
             <div id="cards-sp-mobile" class="space-y-3 md:hidden">
               <div class="py-6 text-center text-slate-400 text-sm">Belum ada data.</div>
             </div>
 
-            <!-- Desktop/Tablet Table View -->
             <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-sm min-w-[780px]">
                 <thead class="text-xs text-slate-500 border-b border-slate-200">
@@ -497,7 +548,6 @@
             </div>
           </div>
 
-          <!-- Analisis Tambahan: Distribusi Zona & Kesehatan Stok -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="card bg-white border border-slate-200 rounded-2xl p-5">
               <h3 class="text-sm font-bold text-slate-900 mb-1">Distribusi Zona Stok (Display vs Warehouse)</h3>
@@ -592,15 +642,25 @@
             </div>
           </div>
 
-          <div class="card bg-white border border-slate-200 rounded-2xl p-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Persentase Display Artikel Generic</h3>
-                <p class="text-xs text-slate-500">Perbandingan artikel Generic yang sudah terdisplay (Bin S) vs belum terdisplay</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Persentase Display Artikel Generic</h3>
+                  <p class="text-xs text-slate-500">Perbandingan sudah terdisplay (Bin S) vs belum terdisplay</p>
+                </div>
+                <span id="det-gen-badge-pct" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 self-start sm:self-auto">Terdisplay: 0,0%</span>
               </div>
-              <span id="det-gen-badge-pct" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 self-start sm:self-auto">Terdisplay: 0,0%</span>
+              <div class="h-64"><canvas id="chart-det-gen"></canvas></div>
             </div>
-            <div class="h-64"><canvas id="chart-det-gen"></canvas></div>
+
+            <div class="card bg-white border border-slate-200 rounded-2xl p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-slate-900">Top Kategori MC LVL 3 Belum Terdisplay</h3>
+                <p class="text-xs text-slate-500">Jumlah artikel Generic yang belum masuk area display (Bin S)</p>
+              </div>
+              <div class="h-64"><canvas id="chart-det-mc3"></canvas></div>
+            </div>
           </div>
 
           <div class="card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -719,12 +779,10 @@
             </div>
 
             <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-              <!-- Mobile Card View (anti menumpuk di HP) -->
               <div id="cards-cek-diskon-mobile" class="space-y-3 md:hidden">
                 <div class="py-6 text-center text-slate-400 text-sm">Unggah file Inventory dan Master Diskon untuk melihat hasil pencocokan.</div>
               </div>
 
-              <!-- Desktop/Tablet Table View -->
               <table class="hidden md:table w-full text-sm min-w-[920px]">
                 <thead class="text-xs text-slate-500 border-b border-slate-200">
                   <tr>
@@ -782,7 +840,7 @@
     const EMPTY_DSR = () => ({
       gross: 0, promo: 0, promoSalesGross: 0, promoTrx: 0, qty: 0, trx: 0, period: '',
       store: { ...DEFAULT_STORE },
-      mc3: [], mc4: [], sp: [], promos: [], daily: [], hourly: [],
+      mc3: [], mc4: [], sp: [], promos: [], daily: [], hourly: [], omniTx: [],
       omni: { 'Eigerindo Voucher': 0, 'Endless Aisle': 0, 'Tour & Travel': 0, 'Tax Invoice': 0 },
       eac: { gross: 0, qty: 0, trx: 0, nonGross: 0, nonTrx: 0, topMembers: [], mc3: [], mc4: [] }
     });
@@ -791,11 +849,12 @@
     let dsrMeta = { store: { ...DEFAULT_STORE }, period: '', minDate: '', maxDate: '' };
     let invState = null;
     let discState = null;
-    let detMode = 'gen';
     let detPageSize = 10;
     let detCurrentPage = 1;
     let discPageSize = 10;
     let discCurrentPage = 1;
+    let omniPageSize = 10;
+    let omniCurrentPage = 1;
     let lastDiscFiltered = [];
     let charts = {};
 
@@ -840,7 +899,7 @@
     // ---------- Navigation ----------
     const pageMeta = {
       'sales-analysis': ['Sales Analysis (Brutto)', 'Ringkasan performa Brutto inti (tanpa Voucher & Paperbag)'],
-      'omnichannel-analysis': ['Omnichannel Analysis', 'Performa channel tanpa Walk In'],
+      'omnichannel-analysis': ['Omnichannel Analysis', 'Performa channel & daftar transaksi omnichannel'],
       'salesperson-analysis': ['Sales Person Analysis', 'Input target Brutto real-time per sales person'],
       'eac-analysis': ['EAC Analysis', 'Performa penjualan member Eiger Adventure Club'],
       'upload-dsr': ['Upload Item DSR', 'Unggah file Excel/CSV Item DSR Report'],
@@ -862,10 +921,7 @@
       document.getElementById('page-subtitle').textContent = meta[1];
       try { sessionStorage.setItem('eiger_last_page', page); } catch {}
 
-      // Tutup drawer sidebar di layar mobile setelah memilih menu
-      if (window.innerWidth < 1024) {
-        setSidebarOpen(false);
-      }
+      if (window.innerWidth < 1024) setSidebarOpen(false);
 
       if (page === 'sales-analysis') renderSales();
       if (page === 'omnichannel-analysis') renderOmni();
@@ -886,16 +942,12 @@
       const code = String(info.code || DEFAULT_STORE.code).trim();
       const name = String(info.name || DEFAULT_STORE.name).trim();
       const full = String(info.full || `${code} - ${name}`).trim();
-
       const landingEl = document.getElementById('landing-store-label');
       if (landingEl) landingEl.textContent = full;
-
       const brandEl = document.getElementById('sidebar-brand-code');
-      if (brandEl) brandEl.innerHTML = `EIGER <span class="text-orange-600">${code}</span>`;
-
+      if (brandEl) brandEl.innerHTML = `EIGER <span class="text-[#F5B81E]">${code}</span>`;
       const storeEl = document.getElementById('sidebar-store-name');
       if (storeEl) storeEl.textContent = name;
-
       document.title = `EIGER ${code} - DSR & Inventory Analytics`;
     };
     applyStoreIdentity(DEFAULT_STORE);
@@ -905,7 +957,6 @@
       const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
       const cStoreCode = col('store code', 'outlet code', 'site code', 'branch code');
       const cStoreName = col('store name', 'outlet name', 'site name', 'store', 'outlet', 'location');
-
       for (let i = hIdx + 1; i < Math.min(rows.length, hIdx + 300); i++) {
         const r = rows[i] || [];
         const codeVal = cStoreCode >= 0 ? String(r[cStoreCode] ?? '').trim() : '';
@@ -920,23 +971,6 @@
           };
         }
       }
-
-      for (let i = 0; i < Math.min(rows.length, hIdx + 1); i++) {
-        const line = (rows[i] || []).map((c) => String(c ?? '').trim()).filter(Boolean).join(' ').trim();
-        if (!line || /item\s*dsr|report|period|date|order\s*no/i.test(line)) continue;
-        const m = line.match(/(\b\d{3,5}\b)\s*[-–—:]\s*(.+)/);
-        if (m) {
-          const code = m[1].trim();
-          const name = m[2].replace(/^(eiger\s*store\s*)/i, '').trim();
-          return { code, name, full: line };
-        }
-        if (/eiger|store|outlet|cabang/i.test(line)) {
-          const code = line.match(/\b\d{3,5}\b/)?.[0] || DEFAULT_STORE.code;
-          const name = line.replace(/\b\d{3,5}\b\s*[-–—:]?\s*/g, '').replace(/^(eiger\s*store\s*)/i, '').trim() || line;
-          return { code, name, full: line };
-        }
-      }
-
       const fileMatch = String(fileName || '').match(/(\b\d{3,5}\b)\s*[-_\s]+([a-zA-Z\s]+)/);
       if (fileMatch) {
         return { code: fileMatch[1], name: fileMatch[2].trim(), full: `${fileMatch[1]} - ${fileMatch[2].trim()}` };
@@ -988,6 +1022,7 @@
       const trxSet = new Set();
       const promoTrxSet = new Set();
       const mc3Map = {}, mc4Map = {}, spMap = {}, promoMap = {}, dailyMap = {}, hourlyMap = {};
+      const omniTxMap = {};
       let sharedGross = 0, sharedQty = 0;
       const sharedTrxSet = new Set();
       const sharedTypes = new Set();
@@ -999,11 +1034,21 @@
         if (startDate && (!row.date || row.date < startDate)) continue;
         if (endDate && (!row.date || row.date > endDate)) continue;
 
-        const { invNo, txType, l3, l4, q, g, p, promoName, sp, cust, phone, isVoucher, isPaperbag } = row;
-        if (isVoucher) omni['Eigerindo Voucher'] += g;
-        if (/endless/i.test(txType)) omni['Endless Aisle'] += g;
-        if (/tour|travel|easap/i.test(txType)) omni['Tour & Travel'] += g;
-        if (/tax/i.test(txType)) omni['Tax Invoice'] += g;
+        const { invNo, date, txType, l3, l4, q, g, p, promoName, sp, cust, phone, isVoucher, isPaperbag } = row;
+        const matchedChannels = [];
+        if (isVoucher) { omni['Eigerindo Voucher'] += g; matchedChannels.push('Eigerindo Voucher'); }
+        if (/endless/i.test(txType)) { omni['Endless Aisle'] += g; matchedChannels.push('Endless Aisle'); }
+        if (/tour|travel|easap/i.test(txType)) { omni['Tour & Travel'] += g; matchedChannels.push('Tour & Travel'); }
+        if (/tax/i.test(txType)) { omni['Tax Invoice'] += g; matchedChannels.push('Tax Invoice'); }
+
+        matchedChannels.forEach((ch) => {
+          const key = `${invNo}||${ch}`;
+          if (!omniTxMap[key]) {
+            omniTxMap[key] = { invNo, date: date || '-', channel: ch, customer: cust || phone || 'Non-Member', sp: sp || '-', qty: 0, gross: 0 };
+          }
+          omniTxMap[key].qty += q;
+          omniTxMap[key].gross += g;
+        });
 
         if (isVoucher || isPaperbag) continue;
 
@@ -1043,31 +1088,21 @@
           spMap[sp] = spMap[sp] || { name: sp, gross: 0, qty: 0, trx: new Set() };
           spMap[sp].gross += g; spMap[sp].qty += q; spMap[sp].trx.add(invNo);
         } else {
-          sharedGross += g;
-          sharedQty += q;
-          sharedTrxSet.add(invNo);
-          sharedTypes.add(txType);
+          sharedGross += g; sharedQty += q; sharedTrxSet.add(invNo); sharedTypes.add(txType);
         }
 
         const isMember = Boolean(cust || phone);
         if (isMember) {
-          eacGross += g;
-          eacQty += q;
-          eacTrx.add(invNo);
+          eacGross += g; eacQty += q; eacTrx.add(invNo);
           const mKey = cust || phone;
           memMap[mKey] = memMap[mKey] || { name: cust || phone, gross: 0, qty: 0, trx: new Set() };
-          memMap[mKey].gross += g;
-          memMap[mKey].qty += q;
-          memMap[mKey].trx.add(invNo);
+          memMap[mKey].gross += g; memMap[mKey].qty += q; memMap[mKey].trx.add(invNo);
           eacMc3[l3] = eacMc3[l3] || { name: l3, gross: 0, qty: 0 };
-          eacMc3[l3].gross += g;
-          eacMc3[l3].qty += q;
+          eacMc3[l3].gross += g; eacMc3[l3].qty += q;
           eacMc4[l4] = eacMc4[l4] || { name: l4, gross: 0, qty: 0 };
-          eacMc4[l4].gross += g;
-          eacMc4[l4].qty += q;
+          eacMc4[l4].gross += g; eacMc4[l4].qty += q;
         } else {
-          nonGross += g;
-          nonTrx.add(invNo);
+          nonGross += g; nonTrx.add(invNo);
         }
       }
 
@@ -1086,22 +1121,15 @@
 
       return {
         gross, promo, promoSalesGross, promoTrx: promoTrxSet.size, qty, trx: trxSet.size,
-        period: dsrMeta.period,
-        store: dsrMeta.store,
+        period: dsrMeta.period, store: dsrMeta.store,
         mc3: Object.values(mc3Map).sort((a, b) => b.gross - a.gross),
         mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
         sp: spList,
-        spShared: {
-          gross: sharedGross,
-          qty: sharedQty,
-          trx: sharedTrxSet.size,
-          perSpGross: sharedPerSpGross,
-          count: spCount,
-          types: Array.from(sharedTypes)
-        },
+        spShared: { gross: sharedGross, qty: sharedQty, trx: sharedTrxSet.size, perSpGross: sharedPerSpGross, count: spCount, types: Array.from(sharedTypes) },
         promos: Object.values(promoMap).map((x) => ({ ...x, trx: x.trx.size })).sort((a, b) => b.val - a.val),
         daily: Object.values(dailyMap).map((x) => ({ date: x.date, gross: x.gross, qty: x.qty, trx: x.trx.size })).sort((a, b) => a.date.localeCompare(b.date)),
         hourly: Object.values(hourlyMap).map((x) => ({ hour: x.hour, label: `${String(x.hour).padStart(2, '0')}:00`, gross: x.gross, qty: x.qty, trx: x.trx.size })).sort((a, b) => a.hour - b.hour),
+        omniTx: Object.values(omniTxMap).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.gross - a.gross),
         omni,
         eac: {
           gross: eacGross, qty: eacQty, trx: eacTrx.size, nonGross, nonTrx: nonTrx.size,
@@ -1129,7 +1157,6 @@
           const cDate = col('order date', 'invoice date', 'transaction date', 'tx date', 'date', 'tanggal', 'tgl');
           const cTime = col('transaction time', 'order time', 'invoice time', 'time', 'jam', 'waktu');
           const cType = col('transaction type');
-          const cSku = col('sku code');
           const cName = col('sku name');
           const cL3 = col('category lv.3', 'category lv 3', 'lv.3');
           const cL4 = col('category lv.4', 'category lv 4', 'lv.4');
@@ -1174,12 +1201,7 @@
 
           const sortedDates = Array.from(dateSet).sort();
           dsrRows = parsedRows;
-          dsrMeta = {
-            store: storeInfo,
-            period: file.name,
-            minDate: sortedDates[0] || '',
-            maxDate: sortedDates[sortedDates.length - 1] || ''
-          };
+          dsrMeta = { store: storeInfo, period: file.name, minDate: sortedDates[0] || '', maxDate: sortedDates[sortedDates.length - 1] || '' };
 
           const startInp = document.getElementById('sales-date-start');
           const endInp = document.getElementById('sales-date-end');
@@ -1221,9 +1243,7 @@
           const headers = (rows[hIdx] || []).map((h) => String(h ?? '').trim().toLowerCase());
           const col = (...names) => headers.findIndex((h) => names.some((n) => h.includes(n)));
 
-          const skuIdxs = headers
-            .map((h, idx) => (/^sku\s*code$/i.test(h) ? idx : -1))
-            .filter((idx) => idx >= 0);
+          const skuIdxs = headers.map((h, idx) => (/^sku\s*code$/i.test(h) ? idx : -1)).filter((idx) => idx >= 0);
           let cSku = skuIdxs.length ? skuIdxs[0] : col('sku', 'article no', 'material', 'item code');
           let cName = col('name', 'description', 'produk');
           if (skuIdxs.length >= 2) {
@@ -1322,30 +1342,14 @@
 
           const vars = Object.values(varMap).map((v) => ({ ...v, bins: Array.from(v.detBins.size ? v.detBins : v.bins).join(', ') }));
           const gens = Object.values(genMap).map((g) => ({ ...g, bins: Array.from(g.detBins.size ? g.detBins : g.bins).join(', ') }));
-
           const varsInStock = vars.filter((x) => x.qty > 0);
           const gensInStock = gens.filter((x) => x.qty > 0);
           const varColorInStock = Object.values(varColorMap).filter((x) => x.qty > 0).length;
           const varsDet = vars.filter((x) => x.hasDetRow && x.detQty > 0);
           const gensDet = gens.filter((x) => x.hasDetRow && x.detQty > 0);
-          const varColorDetList = Object.values(varColorMap).filter((x) => x.detQty > 0);
-          const varColorDet = varColorDetList.length;
-          const varColorWh = varColorDetList.filter((x) => x.wh).length;
-          const varColorDisp = varColorDetList.filter((x) => x.disp).length;
-          const varColorUndisp = varColorDetList.filter((x) => x.wh && !x.disp).length;
-
-          const varDisplayedItems = varsDet.filter((x) => x.disp);
           const genDisplayedItems = gensDet.filter((x) => x.disp);
-          const varUndisplayedItems = varsDet.filter((x) => !x.disp).sort((a, b) => b.detQty - a.detQty);
           const genUndisplayedItems = gensDet.filter((x) => !x.disp).sort((a, b) => b.detQty - a.detQty);
-          const varWarehouseItems = varsDet.filter((x) => x.wh);
           const genWarehouseItems = gensDet.filter((x) => x.wh);
-          const varWarehouseCount = varWarehouseItems.length;
-          const genWarehouseCount = genWarehouseItems.length;
-          // Varian yang berada di warehouse (W) tetapi belum ada di selling area (S), dan generic-nya juga belum terdisplay
-          const varDetentionOnlyItems = varWarehouseItems
-            .filter((x) => !x.disp && !genMap[x.gen]?.disp)
-            .sort((a, b) => b.detQty - a.detQty);
 
           invState = {
             totalSku: varsInStock.length,
@@ -1353,26 +1357,12 @@
             totalVarColor: varColorInStock,
             detTotalSku: varsDet.length,
             detTotalGen: gensDet.length,
-            detTotalVarColor: varColorDet,
-            varColorWh,
-            varColorDisp,
-            varColorUndisp,
-            varWarehouseCount,
-            genWarehouseCount,
-            varDetentionCount: varDetentionOnlyItems.length,
+            genWarehouseCount: genWarehouseItems.length,
             totalQty,
             mc3: Object.values(mc3Map).sort((a, b) => b.qty - a.qty),
             mc4: Object.values(mc4Map).sort((a, b) => b.qty - a.qty),
-            varDisplayed: varDisplayedItems.length,
             genDisplayed: genDisplayedItems.length,
-            varUndisplayed: varUndisplayedItems.length,
             genUndisplayed: genUndisplayedItems.length,
-            varDisplayedQty: varDisplayedItems.reduce((s, x) => s + x.detQty, 0),
-            genDisplayedQty: genDisplayedItems.reduce((s, x) => s + x.detQty, 0),
-            varUndisplayedQty: varUndisplayedItems.reduce((s, x) => s + x.detQty, 0),
-            genUndisplayedQty: genUndisplayedItems.reduce((s, x) => s + x.detQty, 0),
-            varItems: varUndisplayedItems.map((x) => ({ ...x, qty: x.detQty })),
-            varDetentionItems: varDetentionOnlyItems.map((x) => ({ ...x, qty: x.detQty })),
             genItems: genUndisplayedItems.map((x) => ({ ...x, qty: x.detQty })),
             allVars: varsInStock
           };
@@ -1407,7 +1397,6 @@
           const skuMap = {};
           const genMap = {};
           let count = 0;
-
           const normCode = (v) => String(v ?? '').trim().toUpperCase().replace(/\s+/g, '');
 
           for (let i = hIdx + 1; i < rows.length; i++) {
@@ -1421,31 +1410,17 @@
             const basePrice = cBasePrice >= 0 && cBasePrice !== cPrice ? toNum(r[cBasePrice]) : 0;
             let discPrice = cPrice >= 0 ? toNum(r[cPrice]) : 0;
 
-            // Ekstrak angka persen diskon jika ada (misal: "30%", "Disc 20%", atau 0.3)
             let discPct = 0;
             const pctMatch = rawDisc.match(/(\d+(?:[.,]\d+)?)\s*%/);
-            if (pctMatch) {
-              discPct = parseFloat(pctMatch[1].replace(',', '.'));
-            } else if (/^\d+(?:[.,]\d+)?$/.test(rawDisc)) {
+            if (pctMatch) discPct = parseFloat(pctMatch[1].replace(',', '.'));
+            else if (/^\d+(?:[.,]\d+)?$/.test(rawDisc)) {
               const dv = parseFloat(rawDisc.replace(',', '.'));
               discPct = dv > 0 && dv < 1 ? dv * 100 : dv;
             }
+            if (!discPct && basePrice > 0 && discPrice > 0 && discPrice < basePrice) discPct = ((basePrice - discPrice) / basePrice) * 100;
+            if (!discPrice && basePrice > 0 && discPct > 0 && discPct <= 100) discPrice = basePrice * (1 - discPct / 100);
 
-            // Lengkapi otomatis jika hanya 2 dari 3 komponen harga/persen yang tersedia
-            if (!discPct && basePrice > 0 && discPrice > 0 && discPrice < basePrice) {
-              discPct = ((basePrice - discPrice) / basePrice) * 100;
-            }
-            if (!discPrice && basePrice > 0 && discPct > 0 && discPct <= 100) {
-              discPrice = basePrice * (1 - discPct / 100);
-            }
-
-            const entry = {
-              label: rawDisc || (discPct > 0 ? `Diskon ${discPct.toFixed(0)}%` : 'Terdaftar Master Diskon'),
-              basePrice,
-              discPrice,
-              discPct
-            };
-
+            const entry = { label: rawDisc || (discPct > 0 ? `Diskon ${discPct.toFixed(0)}%` : 'Terdaftar Master Diskon'), basePrice, discPrice, discPct };
             if (rawSku) {
               skuMap[rawSku] = entry;
               const noZero = rawSku.replace(/^0+/, '');
@@ -1478,19 +1453,12 @@
       const startDate = document.getElementById('sales-date-start')?.value || '';
       const endDate = document.getElementById('sales-date-end')?.value || '';
       const dateInfoEl = document.getElementById('sales-date-info');
-      if (dsrRows.length) {
-        dsrState = aggregateDSR(dsrRows, startDate, endDate);
-      }
+      if (dsrRows.length) dsrState = aggregateDSR(dsrRows, startDate, endDate);
       if (dateInfoEl) {
-        if (!dsrRows.length) {
-          dateInfoEl.textContent = 'Menampilkan semua tanggal dari file Item DSR';
-        } else if (startDate || endDate) {
-          dateInfoEl.textContent = `Filter aktif: ${startDate || dsrMeta.minDate || 'Awal'} s/d ${endDate || dsrMeta.maxDate || 'Akhir'}`;
-        } else if (dsrMeta.minDate && dsrMeta.maxDate) {
-          dateInfoEl.textContent = `Menampilkan semua tanggal (${dsrMeta.minDate} s/d ${dsrMeta.maxDate})`;
-        } else {
-          dateInfoEl.textContent = 'Menampilkan semua data (kolom tanggal tidak ditemukan)';
-        }
+        if (!dsrRows.length) dateInfoEl.textContent = 'Menampilkan semua tanggal dari file Item DSR';
+        else if (startDate || endDate) dateInfoEl.textContent = `Filter aktif: ${startDate || dsrMeta.minDate || 'Awal'} s/d ${endDate || dsrMeta.maxDate || 'Akhir'}`;
+        else if (dsrMeta.minDate && dsrMeta.maxDate) dateInfoEl.textContent = `Menampilkan semua tanggal (${dsrMeta.minDate} s/d ${dsrMeta.maxDate})`;
+        else dateInfoEl.textContent = 'Menampilkan semua data (kolom tanggal tidak ditemukan)';
       }
       const d = dsrState;
       document.getElementById('kpi-gross').textContent = rp(d.gross);
@@ -1503,9 +1471,7 @@
       document.getElementById('kpi-promo-val').textContent = `${rp(d.promo)} dari Brutto`;
       const pSalesPct = d.gross ? (d.promoSalesGross / d.gross) * 100 : 0;
       const pSalesEl = document.getElementById('kpi-promo-sales-pct');
-      if (pSalesEl) {
-        pSalesEl.textContent = `Promo di Sales: ${pSalesPct.toFixed(2).replace('.', ',')}% (${num(d.promoTrx)} trx)`;
-      }
+      if (pSalesEl) pSalesEl.textContent = `Promo di Sales: ${pSalesPct.toFixed(2).replace('.', ',')}% (${num(d.promoTrx)} trx)`;
 
       const targets = getTargets();
       const tVal = toNum(targets.sales);
@@ -1535,90 +1501,6 @@
         <td class="py-2 text-right">${num(x.qty)}</td>
         <td class="py-2 text-right">${d.qty ? ((x.qty / d.qty) * 100).toFixed(1) : 0}%</td>
         <td class="py-2 text-right font-semibold">${rp(x.gross)}</td></tr>`).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
-
-      const promoList = d.promos || [];
-      const promoBox = document.getElementById('promo-summary-list');
-      destroyChart('promoPie');
-      if (promoBox) {
-        if (!promoList.length) {
-          promoBox.innerHTML = '<div class="py-6 text-center text-slate-400">Belum ada data promo.</div>';
-          charts.promoPie = new Chart(document.getElementById('chart-promo-pie'), {
-            type: 'doughnut',
-            data: { labels: ['Belum ada promo'], datasets: [{ data: [1], backgroundColor: ['#e2e8f0'] }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-          });
-        } else {
-          const topPromos = promoList.slice(0, 6);
-          const otherPromos = promoList.slice(6);
-          const chartItems = otherPromos.length
-            ? [...topPromos, {
-                name: 'Lainnya',
-                val: otherPromos.reduce((s, x) => s + x.val, 0),
-                gross: otherPromos.reduce((s, x) => s + x.gross, 0)
-              }]
-            : topPromos;
-          const chartLabels = chartItems.map((x) => x.name);
-          const palette = ['#ea580c', '#f97316', '#fb923c', '#0f172a', '#475569', '#0d9488', '#94a3b8'];
-
-          charts.promoPie = new Chart(document.getElementById('chart-promo-pie'), {
-            type: 'doughnut',
-            data: {
-              labels: chartLabels,
-              datasets: [{
-                label: 'Nama Promo',
-                data: chartItems.map((x) => d.gross ? Number(((x.gross / d.gross) * 100).toFixed(2)) : 0),
-                backgroundColor: chartItems.map((_, idx) => palette[idx % palette.length])
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: {
-                  position: 'bottom',
-                  labels: {
-                    generateLabels: (chart) => {
-                      const ds = chart.data.datasets[0];
-                      return chartLabels.map((label, i) => ({
-                        text: label,
-                        fillStyle: ds.backgroundColor[i],
-                        strokeStyle: ds.backgroundColor[i],
-                        hidden: !chart.getDataVisibility(i),
-                        index: i
-                      }));
-                    }
-                  }
-                },
-                tooltip: {
-                  callbacks: {
-                    title: (items) => items[0]?.label || '',
-                    label: (ctx) => {
-                      const item = chartItems[ctx.dataIndex];
-                      const sharePromo = d.promo ? ((item.val / d.promo) * 100).toFixed(1) : '0.0';
-                      return `Pengaruh sales: ${ctx.parsed}% (${sharePromo}% share promo)`;
-                    }
-                  }
-                }
-              }
-            }
-          });
-
-          promoBox.innerHTML = chartItems.map((pr, idx) => {
-            const shareSales = d.gross ? (pr.gross / d.gross) * 100 : 0;
-            const sharePromo = d.promo ? (pr.val / d.promo) * 100 : 0;
-            return `<div class="subcard flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-3 h-3 rounded-full shrink-0" style="background:${palette[idx % palette.length]}"></span>
-                <span class="font-medium text-slate-800 truncate">${pr.name}</span>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-bold text-orange-600">${shareSales.toFixed(1)}% sales</div>
-                <div class="text-[11px] text-slate-500">${sharePromo.toFixed(1)}% share</div>
-              </div>
-            </div>`;
-          }).join('');
-        }
-      }
 
       destroyChart('mc3');
       charts.mc3 = new Chart(document.getElementById('chart-mc3'), {
@@ -1655,18 +1537,9 @@
             maintainAspectRatio: false,
             plugins: {
               legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => {
-                    const item = dailyList[ctx.dataIndex];
-                    return `Brutto: ${rp(ctx.parsed.y)} (${num(item?.trx || 0)} trx, ${num(item?.qty || 0)} pcs)`;
-                  }
-                }
-              }
+              tooltip: { callbacks: { label: (ctx) => { const item = dailyList[ctx.dataIndex]; return `Brutto: ${rp(ctx.parsed.y)} (${num(item?.trx || 0)} trx, ${num(item?.qty || 0)} pcs)`; } } }
             },
-            scales: {
-              y: { beginAtZero: true }
-            }
+            scales: { y: { beginAtZero: true } }
           }
         });
       }
@@ -1674,15 +1547,8 @@
       const hourlyList = d.hourly || [];
       const peakBadgeEl = document.getElementById('badge-peak-hour');
       const hourlyCanvas = document.getElementById('chart-hourly-trx');
-      let peakHourItem = null;
-      if (hourlyList.length) {
-        peakHourItem = [...hourlyList].sort((a, b) => b.trx - a.trx || b.gross - a.gross)[0];
-      }
-      if (peakBadgeEl) {
-        peakBadgeEl.textContent = peakHourItem
-          ? `Jam Puncak: ${peakHourItem.label} (${num(peakHourItem.trx)} trx)`
-          : 'Jam Puncak: —';
-      }
+      const peakHourItem = hourlyList.length ? [...hourlyList].sort((a, b) => b.trx - a.trx || b.gross - a.gross)[0] : null;
+      if (peakBadgeEl) peakBadgeEl.textContent = peakHourItem ? `Jam Puncak: ${peakHourItem.label} (${num(peakHourItem.trx)} trx)` : 'Jam Puncak: —';
       if (hourlyCanvas) {
         destroyChart('hourlyTrx');
         charts.hourlyTrx = new Chart(hourlyCanvas, {
@@ -1701,18 +1567,9 @@
             maintainAspectRatio: false,
             plugins: {
               legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => {
-                    const item = hourlyList[ctx.dataIndex];
-                    return `${num(item?.trx || 0)} trx · ${rp(item?.gross || 0)} (${num(item?.qty || 0)} pcs)`;
-                  }
-                }
-              }
+              tooltip: { callbacks: { label: (ctx) => { const item = hourlyList[ctx.dataIndex]; return `${num(item?.trx || 0)} trx · ${rp(item?.gross || 0)} (${num(item?.qty || 0)} pcs)`; } } }
             },
-            scales: {
-              y: { beginAtZero: true, ticks: { precision: 0 } }
-            }
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
           }
         });
       }
@@ -1731,24 +1588,49 @@
     });
 
     // ---------- Render Omni ----------
-    const updateOmniChart = () => {
-      const canvas = document.getElementById('chart-omni');
-      if (!canvas) return;
-      const targets = getTargets().omni || {};
-      const chs = Object.keys(dsrState.omni);
-      destroyChart('omni');
-      charts.omni = new Chart(canvas, {
-        type: 'bar',
-        data: {
-          labels: chs,
-          datasets: [
-            { label: 'Realisasi Brutto', data: chs.map((c) => dsrState.omni[c] || 0), backgroundColor: '#ea580c', borderRadius: 6 },
-            { label: 'Target Brutto', data: chs.map((c) => toNum(targets[c])), backgroundColor: '#cbd5e1', borderRadius: 6 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
+    const renderOmniTxTable = () => {
+      const tbody = document.getElementById('tbody-omni-tx');
+      if (!tbody) return;
+      const chFilter = document.getElementById('omni-channel-filter')?.value || 'ALL';
+      const q = (document.getElementById('omni-search')?.value || '').trim().toLowerCase();
+      const raw = dsrState.omniTx || [];
+      const list = raw.filter((x) => {
+        if (chFilter !== 'ALL' && x.channel !== chFilter) return false;
+        if (!q) return true;
+        return `${x.invNo} ${x.date} ${x.channel} ${x.customer} ${x.sp}`.toLowerCase().includes(q);
       });
+
+      const showAll = omniPageSize === 'ALL';
+      const size = showAll ? Math.max(1, list.length) : (Number(omniPageSize) || 10);
+      const totalPages = Math.max(1, Math.ceil(list.length / size));
+      if (omniCurrentPage > totalPages) omniCurrentPage = totalPages;
+      if (omniCurrentPage < 1) omniCurrentPage = 1;
+      const startIdx = showAll ? 0 : (omniCurrentPage - 1) * size;
+      const pageItems = showAll ? list : list.slice(startIdx, startIdx + size);
+
+      const subEl = document.getElementById('omni-tx-subtitle');
+      if (subEl) subEl.textContent = list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} transaksi` : 'Menampilkan 0 transaksi';
+      const infoEl = document.getElementById('omni-page-info');
+      if (infoEl) infoEl.textContent = `Halaman ${omniCurrentPage} dari ${totalPages}`;
+      const prevBtn = document.getElementById('omni-prev-page');
+      const nextBtn = document.getElementById('omni-next-page');
+      if (prevBtn) prevBtn.disabled = omniCurrentPage <= 1;
+      if (nextBtn) nextBtn.disabled = omniCurrentPage >= totalPages;
+
+      tbody.innerHTML = pageItems.length ? pageItems.map((x, i) => `
+        <tr>
+          <td class="py-2 pr-3 text-slate-400">${startIdx + i + 1}</td>
+          <td class="py-2 pr-3 text-xs text-slate-500 whitespace-nowrap">${x.date || '-'}</td>
+          <td class="py-2 pr-3 font-mono text-xs font-semibold">${x.invNo || '-'}</td>
+          <td class="py-2 pr-3"><span class="inline-flex px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px] font-semibold whitespace-nowrap">${x.channel}</span></td>
+          <td class="py-2 pr-3 text-xs">${x.customer || 'Non-Member'}</td>
+          <td class="py-2 pr-3 text-xs text-slate-600">${x.sp || '-'}</td>
+          <td class="py-2 pr-3 text-right">${num(x.qty)}</td>
+          <td class="py-2 text-right font-semibold whitespace-nowrap">${rp(x.gross)}</td>
+        </tr>`).join('')
+        : '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada transaksi omnichannel.</td></tr>';
     };
+
     const renderOmni = () => {
       const targets = getTargets().omni || {};
       const container = document.getElementById('omni-cards');
@@ -1781,10 +1663,9 @@
           gapEl.textContent = t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : 'Minus: —';
           gapEl.className = gap >= 0 ? 'text-emerald-600' : 'text-red-500';
           container.querySelector(`[data-omni-bar="${ch}"]`).style.width = `${Math.min(100, ach)}%`;
-          updateOmniChart();
         });
       });
-      updateOmniChart();
+      renderOmniTxTable();
     };
 
     // ---------- Render Sales Person ----------
@@ -1796,8 +1677,8 @@
         data: {
           labels: dsrState.sp.map((x) => x.name),
           datasets: [
-            { label: 'Realisasi Brutto', data: dsrState.sp.map((x) => x.gross), backgroundColor: '#ea580c', borderRadius: 6 },
-            { label: 'Target Brutto', data: dsrState.sp.map((x) => toNum(targets[x.name])), backgroundColor: '#cbd5e1', borderRadius: 6 }
+            { label: 'Realisasi Brutto', data: dsrState.sp.map((x) => x.gross), backgroundColor: '#F5B81E', borderRadius: 6 },
+            { label: 'Target Brutto', data: dsrState.sp.map((x) => toNum(targets[x.name])), backgroundColor: '#1C4E6C', borderRadius: 6 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false }
@@ -1827,13 +1708,11 @@
         const t = toNum(targets[x.name]);
         const ach = t > 0 ? (x.gross / t) * 100 : 0;
         const gap = x.gross - t;
-        const trxDisp = Number.isInteger(x.trx) ? num(x.trx) : x.trx.toFixed(1).replace('.', ',');
-        const qtyDisp = Number.isInteger(x.qty) ? num(x.qty) : x.qty.toFixed(1).replace('.', ',');
         return `<tr>
           <td class="py-2.5 font-semibold">${x.name}</td>
           <td class="py-2.5 text-right font-semibold">${rp(x.gross)}</td>
-          <td class="py-2.5 text-right">${qtyDisp}</td>
-          <td class="py-2.5 text-right">${trxDisp}</td>
+          <td class="py-2.5 text-right">${num(x.qty)}</td>
+          <td class="py-2.5 text-right">${num(x.trx)}</td>
           <td class="py-2.5 text-right">${(x.trx ? x.qty / x.trx : 0).toFixed(2)}</td>
           <td class="py-2.5 text-right">${rp(x.trx ? (x.walkInGross ?? x.gross) / x.trx : 0)}</td>
           <td class="py-2.5 text-right"><input data-sp="${x.name}" type="number" min="0" value="${t || ''}" placeholder="0" class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right" /></td>
@@ -1841,25 +1720,15 @@
           <td data-sp-gap="${x.name}" class="py-2.5 text-right font-semibold ${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}">${t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : '—'}</td>
         </tr>`;
       }).join('');
-
       if (mobileBox) {
         mobileBox.innerHTML = dsrState.sp.map((x) => {
           const t = toNum(targets[x.name]);
           const ach = t > 0 ? (x.gross / t) * 100 : 0;
           const gap = x.gross - t;
-          const upt = (x.trx ? x.qty / x.trx : 0).toFixed(2);
-          const basket = rp(x.trx ? (x.walkInGross ?? x.gross) / x.trx : 0);
-          const trxDisp = Number.isInteger(x.trx) ? num(x.trx) : x.trx.toFixed(1).replace('.', ',');
-          const qtyDisp = Number.isInteger(x.qty) ? num(x.qty) : x.qty.toFixed(1).replace('.', ',');
           return `<div class="subcard bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div class="font-bold text-slate-900 text-sm leading-snug">${x.name}</div>
               <div class="text-sm font-extrabold text-orange-600 whitespace-nowrap">${rp(x.gross)}</div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 text-center bg-white/70 rounded-xl p-2 border border-slate-200/70">
-              <div><div class="text-[10px] text-slate-500">Qty / Trx</div><div class="text-xs font-bold">${qtyDisp} / ${trxDisp}</div></div>
-              <div><div class="text-[10px] text-slate-500">UPT</div><div class="text-xs font-bold">${upt}</div></div>
-              <div><div class="text-[10px] text-slate-500">Basket</div><div class="text-xs font-bold truncate">${basket}</div></div>
             </div>
             <div class="space-y-1.5">
               <label class="block text-[11px] font-medium text-slate-500">Target Brutto (Rp)</label>
@@ -1872,7 +1741,6 @@
           </div>`;
         }).join('');
       }
-
       const bindSpInputs = (root) => {
         if (!root) return;
         root.querySelectorAll('[data-sp]').forEach((inp) => {
@@ -1883,16 +1751,12 @@
             const t = all.sp[nm];
             const ach = t > 0 ? (item.gross / t) * 100 : 0;
             const gap = item.gross - t;
-            document.querySelectorAll(`[data-sp-ach="${nm}"]`).forEach((el) => {
-              el.textContent = t > 0 ? `${ach.toFixed(1)}%` : '—';
-            });
+            document.querySelectorAll(`[data-sp-ach="${nm}"]`).forEach((el) => { el.textContent = t > 0 ? `${ach.toFixed(1)}%` : '—'; });
             document.querySelectorAll(`[data-sp-gap="${nm}"]`).forEach((el) => {
               el.textContent = t > 0 ? `${gap >= 0 ? '+' : '-'}${rp(Math.abs(gap))}` : '—';
               el.className = `${el.closest('tr') ? 'py-2.5 text-right ' : ''}font-semibold ${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}`;
             });
-            document.querySelectorAll(`input[data-sp="${nm}"]`).forEach((other) => {
-              if (other !== e.target) other.value = e.target.value;
-            });
+            document.querySelectorAll(`input[data-sp="${nm}"]`).forEach((other) => { if (other !== e.target) other.value = e.target.value; });
             updateSPChart();
           });
         });
@@ -1918,12 +1782,10 @@
       document.getElementById('tbody-eac-top').innerHTML = e.topMembers.length ? e.topMembers.map((m) => `
         <tr><td class="py-2 font-medium">${m.name}</td><td class="py-2 text-right">${num(m.trx)}</td>
         <td class="py-2 text-right">${num(m.qty)}</td><td class="py-2 text-right font-semibold">${rp(m.gross)}</td></tr>`).join('') : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
-
       document.getElementById('tbody-eac-mc3').innerHTML = e.mc3.length ? e.mc3.map((m) => `
         <tr><td class="py-2 font-medium">${m.name}</td><td class="py-2 text-right">${num(m.qty)}</td>
         <td class="py-2 text-right">${e.qty ? ((m.qty / e.qty) * 100).toFixed(1) : 0}%</td>
         <td class="py-2 text-right font-semibold">${rp(m.gross)}</td></tr>`).join('') : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>';
-
       document.getElementById('tbody-eac-mc4').innerHTML = e.mc4.length ? e.mc4.map((m) => `
         <tr><td class="py-2 font-medium">${m.name}</td><td class="py-2 text-right">${num(m.qty)}</td>
         <td class="py-2 text-right">${e.qty ? ((m.qty / e.qty) * 100).toFixed(1) : 0}%</td>
@@ -1935,50 +1797,17 @@
         data: { labels: ['Member EAC', 'Non-Member'], datasets: [{ data: [e.gross, e.nonGross], backgroundColor: ['#F5B81E', '#1C4E6C'] }] },
         options: { responsive: true, maintainAspectRatio: false }
       });
-
       destroyChart('eacMc3');
       charts.eacMc3 = new Chart(document.getElementById('chart-eac-mc3'), {
         type: 'bar',
-        data: {
-          labels: e.mc3.map((m) => m.name),
-          datasets: [{ label: 'Qty (pcs)', data: e.mc3.map((m) => m.qty), backgroundColor: '#1C4E6C', borderRadius: 6 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
+        data: { labels: e.mc3.map((m) => m.name), datasets: [{ label: 'Qty (pcs)', data: e.mc3.map((m) => m.qty), backgroundColor: '#1C4E6C', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
       });
-
       destroyChart('eacMc4');
       charts.eacMc4 = new Chart(document.getElementById('chart-eac-mc4'), {
         type: 'bar',
-        data: {
-          labels: e.mc4.map((m) => m.name),
-          datasets: [{ label: 'Qty (pcs)', data: e.mc4.map((m) => m.qty), backgroundColor: '#0B253A', borderRadius: 6 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
-      });
-
-      destroyChart('eacMc4');
-      charts.eacMc4 = new Chart(document.getElementById('chart-eac-mc4'), {
-        type: 'bar',
-        data: {
-          labels: e.mc4.map((m) => m.name),
-          datasets: [{ label: 'Qty (pcs)', data: e.mc4.map((m) => m.qty), backgroundColor: '#0f172a', borderRadius: 6 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
+        data: { labels: e.mc4.map((m) => m.name), datasets: [{ label: 'Qty (pcs)', data: e.mc4.map((m) => m.qty), backgroundColor: '#0B253A', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
       });
     };
 
@@ -1994,70 +1823,31 @@
       const palette = ['#F5B81E', '#1C4E6C', '#0B253A', '#5C6E7C', '#B8C7D1', '#D99B0E', '#2D6A8F', '#8FA3B1'];
       const mc3Top = (invState.mc3 || []).slice(0, 6);
       const mc3Other = (invState.mc3 || []).slice(6);
-      const mc3PieItems = mc3Other.length
-        ? [...mc3Top, { name: 'Lainnya', qty: mc3Other.reduce((s, x) => s + x.qty, 0) }]
-        : mc3Top;
+      const mc3PieItems = mc3Other.length ? [...mc3Top, { name: 'Lainnya', qty: mc3Other.reduce((s, x) => s + x.qty, 0) }] : mc3Top;
 
       const mc3PieEl = document.getElementById('chart-inv-mc3-pie');
       if (mc3PieEl) {
         destroyChart('invMc3Pie');
         charts.invMc3Pie = new Chart(mc3PieEl, {
           type: 'doughnut',
-          data: {
-            labels: mc3PieItems.map((x) => x.name),
-            datasets: [{
-              data: mc3PieItems.map((x) => x.qty),
-              backgroundColor: mc3PieItems.map((_, idx) => palette[idx % palette.length])
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: 'bottom' },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => {
-                    const pct = invState.totalQty ? ((ctx.parsed / invState.totalQty) * 100).toFixed(1) : '0.0';
-                    return `${ctx.label}: ${num(ctx.parsed)} pcs (${pct}%)`;
-                  }
-                }
-              }
-            }
-          }
+          data: { labels: mc3PieItems.map((x) => x.name), datasets: [{ data: mc3PieItems.map((x) => x.qty), backgroundColor: mc3PieItems.map((_, idx) => palette[idx % palette.length]) }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
       }
-
       const mc4Top10 = (invState.mc4 || []).slice(0, 10);
       const mc4BarEl = document.getElementById('chart-inv-mc4-bar');
       if (mc4BarEl) {
         destroyChart('invMc4Bar');
         charts.invMc4Bar = new Chart(mc4BarEl, {
           type: 'bar',
-          data: {
-            labels: mc4Top10.map((x) => x.name),
-            datasets: [{ label: 'Qty Stock (pcs)', data: mc4Top10.map((x) => x.qty), backgroundColor: '#1C4E6C', borderRadius: 6 }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } }
-          }
+          data: { labels: mc4Top10.map((x) => x.name), datasets: [{ label: 'Qty Stock (pcs)', data: mc4Top10.map((x) => x.qty), backgroundColor: '#1C4E6C', borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
       }
 
-      const tbodyMc3 = document.getElementById('tbody-inv-mc3');
-      if (tbodyMc3) {
-        tbodyMc3.innerHTML = (invState.mc3 || []).map((x) => `
-          <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
-      }
-      const tbodyMc4 = document.getElementById('tbody-inv-mc4');
-      if (tbodyMc4) {
-        tbodyMc4.innerHTML = (invState.mc4 || []).map((x) => `
-          <tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
-      }
+      document.getElementById('tbody-inv-mc3').innerHTML = (invState.mc3 || []).map((x) => `<tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
+      document.getElementById('tbody-inv-mc4').innerHTML = (invState.mc4 || []).map((x) => `<tr><td class="py-2 font-medium">${x.name}</td><td class="py-2 text-right">${num(x.sku)}</td><td class="py-2 text-right font-semibold">${num(x.qty)}</td></tr>`).join('');
 
-      // Analisis Tambahan: Distribusi Zona, Low Stock, Overstock
       const allVars = invState.allVars || [];
       const zoneDispCount = allVars.filter((x) => x.disp).length;
       const zoneWhCount = allVars.filter((x) => x.wh).length;
@@ -2076,42 +1866,12 @@
         destroyChart('invZone');
         charts.invZone = new Chart(zoneCanvas, {
           type: 'doughnut',
-          data: {
-            labels: ['Display (Bin S)', 'Warehouse (Bin W)', 'Area Khusus / Lainnya'],
-            datasets: [{
-              data: [zoneDispCount, zoneWhCount, zoneOtherCount],
-              backgroundColor: ['#1C4E6C', '#F5B81E', '#5C6E7C']
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } }
-          }
+          data: { labels: ['Display (Bin S)', 'Warehouse (Bin W)', 'Area Khusus / Lainnya'], datasets: [{ data: [zoneDispCount, zoneWhCount, zoneOtherCount], backgroundColor: ['#1C4E6C', '#F5B81E', '#5C6E7C'] }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
       }
-
-      const tbodyLow = document.getElementById('tbody-inv-low-stock');
-      if (tbodyLow) {
-        tbodyLow.innerHTML = lowStockList.length ? lowStockList.slice(0, 50).map((x) => `
-          <tr>
-            <td class="py-2"><div class="font-medium text-xs leading-snug">${x.name}</div><div class="text-[11px] text-slate-400 font-mono">${x.sku}</div></td>
-            <td class="py-2 text-xs font-mono text-slate-500">${x.bins || '-'}</td>
-            <td class="py-2 text-right font-bold text-red-600 whitespace-nowrap">${num(x.qty)} pcs</td>
-          </tr>`).join('')
-          : '<tr><td colspan="3" class="py-6 text-center text-slate-400">Tidak ada SKU stok menipis.</td></tr>';
-      }
-
-      const tbodyOver = document.getElementById('tbody-inv-overstock');
-      if (tbodyOver) {
-        tbodyOver.innerHTML = overstockList.length ? overstockList.map((x) => `
-          <tr>
-            <td class="py-2"><div class="font-medium text-xs leading-snug">${x.name}</div><div class="text-[11px] text-slate-400 font-mono">${x.sku}</div></td>
-            <td class="py-2 text-xs font-mono text-slate-500">${x.bins || '-'}</td>
-            <td class="py-2 text-right font-bold text-orange-600 whitespace-nowrap">${num(x.qty)} pcs</td>
-          </tr>`).join('')
-          : '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
-      }
+      document.getElementById('tbody-inv-low-stock').innerHTML = lowStockList.length ? lowStockList.slice(0, 50).map((x) => `<tr><td class="py-2"><div class="font-medium text-xs leading-snug">${x.name}</div><div class="text-[11px] text-slate-400 font-mono">${x.sku}</div></td><td class="py-2 text-xs font-mono text-slate-500">${x.bins || '-'}</td><td class="py-2 text-right font-bold text-red-600 whitespace-nowrap">${num(x.qty)} pcs</td></tr>`).join('') : '<tr><td colspan="3" class="py-6 text-center text-slate-400">Tidak ada SKU stok menipis.</td></tr>';
+      document.getElementById('tbody-inv-overstock').innerHTML = overstockList.length ? overstockList.map((x) => `<tr><td class="py-2"><div class="font-medium text-xs leading-snug">${x.name}</div><div class="text-[11px] text-slate-400 font-mono">${x.sku}</div></td><td class="py-2 text-xs font-mono text-slate-500">${x.bins || '-'}</td><td class="py-2 text-right font-bold text-orange-600 whitespace-nowrap">${num(x.qty)} pcs</td></tr>`).join('') : '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
     };
 
     // ---------- Render Detention Stock (Generic) ----------
@@ -2139,29 +1899,15 @@
         charts.detGen = new Chart(genChartEl, {
           type: 'doughnut',
           data: {
-            labels: [
-              `Terdisplay (Bin S) — ${fmtPctId(genDisp, genTotal)}`,
-              `Belum Terdisplay — ${fmtPctId(genUndisp, genTotal)}`
-            ],
-            datasets: [{
-              data: [genDisp, genUndisp],
-              backgroundColor: ['#1C4E6C', '#F5B81E']
-            }]
+            labels: [`Terdisplay (Bin S) — ${fmtPctId(genDisp, genTotal)}`, `Belum Terdisplay — ${fmtPctId(genUndisp, genTotal)}`],
+            datasets: [{ data: [genDisp, genUndisp], backgroundColor: ['#1C4E6C', '#F5B81E'] }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
               legend: { position: 'bottom' },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => {
-                    const val = ctx.parsed || 0;
-                    const sum = genDisp + genUndisp;
-                    return `${num(val)} artikel (${fmtPctId(val, sum)})`;
-                  }
-                }
-              }
+              tooltip: { callbacks: { label: (ctx) => { const val = ctx.parsed || 0; return `${num(val)} artikel (${fmtPctId(val, genDisp + genUndisp)})`; } } }
             }
           }
         });
@@ -2171,9 +1917,34 @@
       if (!tbody) return;
       const isExcluded = (x) => /^(98|81)/.test(String(x.sku || '')) || /^(98|81)/.test(String(x.gen || '')) || /dacron|voucher|paper\s*bag|paperbag/i.test(String(x.name || ''));
       const rawList = (d.genItems || []).filter((x) => !isExcluded(x));
+
+      const mc3UndispMap = {};
+      rawList.forEach((x) => {
+        const key = x.l3 || 'LAINNYA';
+        mc3UndispMap[key] = (mc3UndispMap[key] || 0) + 1;
+      });
+      const mc3UndispTop = Object.entries(mc3UndispMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, 8);
+      const detMc3El = document.getElementById('chart-det-mc3');
+      if (detMc3El) {
+        destroyChart('detMc3');
+        charts.detMc3 = new Chart(detMc3El, {
+          type: 'bar',
+          data: {
+            labels: mc3UndispTop.map((x) => x.name),
+            datasets: [{ label: 'Artikel Belum Terdisplay', data: mc3UndispTop.map((x) => x.count), backgroundColor: '#1C4E6C', borderRadius: 6 }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+
       const q = (document.getElementById('det-search')?.value || '').trim().toLowerCase();
       const list = rawList.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.l3} ${x.l4}`.toLowerCase().includes(q));
-
       const totalPages = Math.max(1, Math.ceil(list.length / detPageSize));
       if (detCurrentPage > totalPages) detCurrentPage = totalPages;
       if (detCurrentPage < 1) detCurrentPage = 1;
@@ -2182,10 +1953,8 @@
 
       setTxt('det-table-subtitle', list.length ? `Menampilkan ${num(startIdx + 1)}–${num(startIdx + pageItems.length)} dari ${num(list.length)} artikel Generic` : 'Menampilkan 0 artikel');
       setTxt('det-page-info', `Halaman ${detCurrentPage} dari ${totalPages}`);
-      const prevBtn = document.getElementById('det-prev-page');
-      const nextBtn = document.getElementById('det-next-page');
-      if (prevBtn) prevBtn.disabled = detCurrentPage <= 1;
-      if (nextBtn) nextBtn.disabled = detCurrentPage >= totalPages;
+      document.getElementById('det-prev-page').disabled = detCurrentPage <= 1;
+      document.getElementById('det-next-page').disabled = detCurrentPage >= totalPages;
 
       tbody.innerHTML = pageItems.length ? pageItems.map((x, i) => `
         <tr>
@@ -2208,11 +1977,7 @@
       const tbody = document.getElementById('tbody-cek-diskon');
       const mobileBox = document.getElementById('cards-cek-diskon-mobile');
 
-      if (infoEl) {
-        infoEl.textContent = discState
-          ? `File aktif: ${discState.fileName} (${num(discState.count)} baris master diskon).`
-          : 'Belum ada file Master Diskon yang diunggah. Sistem mencocokkan SKU / Generic dengan stok toko dari file Inventory.';
-      }
+      if (infoEl) infoEl.textContent = discState ? `File aktif: ${discState.fileName} (${num(discState.count)} baris master diskon).` : 'Belum ada file Master Diskon yang diunggah. Sistem mencocokkan SKU / Generic dengan stok toko dari file Inventory.';
       if (kpiMaster) kpiMaster.textContent = num(discState?.count || 0);
 
       if (!invState || !discState) {
@@ -2222,41 +1987,27 @@
         document.getElementById('disc-page-info').textContent = 'Halaman 1 dari 1';
         document.getElementById('disc-prev-page').disabled = true;
         document.getElementById('disc-next-page').disabled = true;
-        const emptyMsg = !invState
-          ? 'Unggah file Inventory dan Master Diskon untuk melihat hasil pencocokan.'
-          : 'Unggah file Master Diskon Head Office untuk mulai memfilter produk toko.';
+        const emptyMsg = !invState ? 'Unggah file Inventory dan Master Diskon untuk melihat hasil pencocokan.' : 'Unggah file Master Diskon Head Office untuk mulai memfilter produk toko.';
         if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">${emptyMsg}</td></tr>`;
         if (mobileBox) mobileBox.innerHTML = `<div class="py-6 text-center text-slate-400 text-sm">${emptyMsg}</div>`;
         return;
       }
 
       const normCode = (v) => String(v ?? '').trim().toUpperCase().replace(/\s+/g, '');
-      const matched = (invState.allVars || [])
-        .map((x) => {
-          const skuKey = normCode(x.sku);
-          const genKey = normCode(x.gen);
-          const skuNoZero = skuKey.replace(/^0+/, '');
-          const genNoZero = genKey.replace(/^0+/, '');
-          const prefix9 = skuKey.length >= 9 ? skuKey.slice(0, 9) : '';
-          const discEntry =
-            discState.skuMap[skuKey] ||
-            (skuNoZero ? discState.skuMap[skuNoZero] : null) ||
-            discState.genMap[genKey] ||
-            (genNoZero ? discState.genMap[genNoZero] : null) ||
-            (prefix9 ? discState.genMap[prefix9] : null) ||
-            null;
-          if (!discEntry) return null;
-          const info = typeof discEntry === 'string'
-            ? { label: discEntry, basePrice: 0, discPrice: 0, discPct: 0 }
-            : discEntry;
-          return { ...x, ...info, discInfo: info.label };
-        })
-        .filter(Boolean)
-        .sort((a, b) => b.qty - a.qty);
+      const matched = (invState.allVars || []).map((x) => {
+        const skuKey = normCode(x.sku);
+        const genKey = normCode(x.gen);
+        const skuNoZero = skuKey.replace(/^0+/, '');
+        const genNoZero = genKey.replace(/^0+/, '');
+        const prefix9 = skuKey.length >= 9 ? skuKey.slice(0, 9) : '';
+        const discEntry = discState.skuMap[skuKey] || (skuNoZero ? discState.skuMap[skuNoZero] : null) || discState.genMap[genKey] || (genNoZero ? discState.genMap[genNoZero] : null) || (prefix9 ? discState.genMap[prefix9] : null) || null;
+        if (!discEntry) return null;
+        const info = typeof discEntry === 'string' ? { label: discEntry, basePrice: 0, discPrice: 0, discPct: 0 } : discEntry;
+        return { ...x, ...info, discInfo: info.label };
+      }).filter(Boolean).sort((a, b) => b.qty - a.qty);
 
-      const totalMatchedQty = matched.reduce((s, x) => s + (x.qty || 0), 0);
       if (kpiMatched) kpiMatched.textContent = num(matched.length);
-      if (kpiQty) kpiQty.textContent = `${num(totalMatchedQty)} pcs`;
+      if (kpiQty) kpiQty.textContent = `${num(matched.reduce((s, x) => s + (x.qty || 0), 0))} pcs`;
 
       const q = (document.getElementById('disc-search')?.value || '').trim().toLowerCase();
       const list = matched.filter((x) => !q || `${x.sku} ${x.gen} ${x.name} ${x.bins} ${x.discInfo}`.toLowerCase().includes(q));
@@ -2273,27 +2024,20 @@
       document.getElementById('disc-next-page').disabled = discCurrentPage >= totalPages;
 
       const fmtPct = (v) => v > 0 ? `${Number(v).toFixed(v % 1 === 0 ? 0 : 1)}%` : '—';
-
       if (tbody) {
         tbody.innerHTML = pageItems.length ? pageItems.map((x, i) => `
           <tr>
             <td class="py-2.5 pr-3 text-slate-400 align-top">${startIdx + i + 1}</td>
-            <td class="py-2.5 pr-3 align-top">
-              <div class="font-mono text-xs font-semibold">${x.sku}</div>
-              <div class="font-mono text-[11px] text-slate-500">${x.gen || '-'}</div>
-            </td>
+            <td class="py-2.5 pr-3 align-top"><div class="font-mono text-xs font-semibold">${x.sku}</div><div class="font-mono text-[11px] text-slate-500">${x.gen || '-'}</div></td>
             <td class="py-2.5 pr-3 font-medium align-top max-w-[240px]">${x.name}</td>
             <td class="py-2.5 pr-3 text-xs font-mono align-top">${x.bins}</td>
             <td class="py-2.5 pr-3 text-right align-top whitespace-nowrap text-slate-500 ${x.basePrice > 0 && x.discPrice > 0 ? 'line-through' : ''}">${x.basePrice > 0 ? rp(x.basePrice) : '—'}</td>
-            <td class="py-2.5 px-3 text-center align-top whitespace-nowrap">
-              <span class="inline-flex px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">${x.discPct > 0 ? fmtPct(x.discPct) : x.discInfo}</span>
-            </td>
+            <td class="py-2.5 px-3 text-center align-top whitespace-nowrap"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">${x.discPct > 0 ? fmtPct(x.discPct) : x.discInfo}</span></td>
             <td class="py-2.5 pr-3 text-right align-top whitespace-nowrap font-bold text-emerald-600">${x.discPrice > 0 ? rp(x.discPrice) : '—'}</td>
             <td class="py-2.5 text-right align-top whitespace-nowrap font-semibold">${num(x.qty)} pcs</td>
           </tr>`).join('')
           : '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada produk toko yang cocok dengan Master Diskon.</td></tr>';
       }
-
       if (mobileBox) {
         mobileBox.innerHTML = pageItems.length ? pageItems.map((x, i) => `
           <div class="subcard bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
@@ -2301,24 +2045,14 @@
               <div class="min-w-0">
                 <div class="text-[11px] text-slate-400 font-semibold">#${startIdx + i + 1} · Bin: <span class="font-mono text-slate-600">${x.bins}</span></div>
                 <div class="font-mono text-xs font-bold text-slate-800">${x.sku}</div>
-                <div class="font-mono text-[11px] text-slate-500">${x.gen || '-'}</div>
               </div>
               <span class="shrink-0 inline-flex px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">${x.discPct > 0 ? fmtPct(x.discPct) : x.discInfo}</span>
             </div>
             <div class="text-sm font-medium text-slate-900 leading-snug">${x.name}</div>
             <div class="grid grid-cols-3 gap-2 text-center bg-white/80 rounded-xl p-2 border border-slate-200/70">
-              <div>
-                <div class="text-[10px] text-slate-500">Normal</div>
-                <div class="text-xs font-semibold text-slate-600 ${x.basePrice > 0 && x.discPrice > 0 ? 'line-through' : ''}">${x.basePrice > 0 ? rp(x.basePrice) : '—'}</div>
-              </div>
-              <div>
-                <div class="text-[10px] text-slate-500">Diskon</div>
-                <div class="text-xs font-bold text-emerald-600">${x.discPrice > 0 ? rp(x.discPrice) : '—'}</div>
-              </div>
-              <div>
-                <div class="text-[10px] text-slate-500">Qty Stok</div>
-                <div class="text-xs font-bold text-slate-900">${num(x.qty)} pcs</div>
-              </div>
+              <div><div class="text-[10px] text-slate-500">Normal</div><div class="text-xs font-semibold text-slate-600">${x.basePrice > 0 ? rp(x.basePrice) : '—'}</div></div>
+              <div><div class="text-[10px] text-slate-500">Diskon</div><div class="text-xs font-bold text-emerald-600">${x.discPrice > 0 ? rp(x.discPrice) : '—'}</div></div>
+              <div><div class="text-[10px] text-slate-500">Qty Stok</div><div class="text-xs font-bold text-slate-900">${num(x.qty)} pcs</div></div>
             </div>
           </div>`).join('')
           : '<div class="py-6 text-center text-slate-400 text-sm">Tidak ada produk toko yang cocok dengan Master Diskon.</div>';
@@ -2342,14 +2076,9 @@
         backdrop?.classList.toggle('hidden', !open);
       }
     };
-
     document.getElementById('btn-toggle-sidebar')?.addEventListener('click', () => {
-      if (window.innerWidth >= 1024) {
-        setSidebarOpen(!sidebarVisible);
-      } else {
-        const isClosed = document.getElementById('sidebar')?.classList.contains('-translate-x-full');
-        setSidebarOpen(isClosed);
-      }
+      if (window.innerWidth >= 1024) setSidebarOpen(!sidebarVisible);
+      else setSidebarOpen(document.getElementById('sidebar')?.classList.contains('-translate-x-full'));
     });
     document.getElementById('btn-close-sidebar-mobile')?.addEventListener('click', () => setSidebarOpen(false));
     document.getElementById('sidebar-backdrop')?.addEventListener('click', () => setSidebarOpen(false));
@@ -2364,12 +2093,8 @@
         document.getElementById('sidebar-backdrop')?.classList.add('hidden');
       }
     });
-
     document.querySelectorAll('[data-accordion]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = document.getElementById(btn.dataset.accordion);
-        target?.classList.toggle('hidden');
-      });
+      btn.addEventListener('click', () => document.getElementById(btn.dataset.accordion)?.classList.toggle('hidden'));
     });
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => openPage(btn.dataset.page));
@@ -2400,10 +2125,6 @@
       dsrRows = [];
       dsrMeta = { store: { ...DEFAULT_STORE }, period: '', minDate: '', maxDate: '' };
       dsrState = EMPTY_DSR();
-      const s = document.getElementById('sales-date-start');
-      const e = document.getElementById('sales-date-end');
-      if (s) { s.value = ''; s.min = ''; s.max = ''; }
-      if (e) { e.value = ''; e.min = ''; e.max = ''; }
       applyStoreIdentity(DEFAULT_STORE);
       renderSales();
       showToast('Data DSR dikosongkan.');
@@ -2411,25 +2132,24 @@
     document.getElementById('btn-inv-clear')?.addEventListener('click', () => {
       invState = null;
       saveCache('eiger_inv_cache', null);
-      ['det-gen-total', 'det-gen-wh', 'det-gen-disp', 'det-gen-undisp'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = '0';
-      });
-      document.getElementById('inv-kpi-sku').textContent = '0';
-      const varColorKpi = document.getElementById('inv-kpi-var-color');
-      if (varColorKpi) varColorKpi.textContent = 'Generic + Warna: 0';
-      document.getElementById('inv-kpi-gen').textContent = '0';
-      document.getElementById('inv-kpi-qty').textContent = '0 pcs';
-      document.getElementById('tbody-inv-mc3').innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
-      document.getElementById('tbody-inv-mc4').innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
-      document.getElementById('tbody-detention').innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data inventory.</td></tr>';
+      renderInventory();
       showToast('Data Inventory dikosongkan.');
     });
+
+    // Detention listeners
     document.getElementById('det-search')?.addEventListener('input', () => { detCurrentPage = 1; renderDetentionStock(); });
     document.getElementById('det-page-size')?.addEventListener('change', (e) => { detPageSize = Number(e.target.value) || 10; detCurrentPage = 1; renderDetentionStock(); });
     document.getElementById('det-prev-page')?.addEventListener('click', () => { if (detCurrentPage > 1) { detCurrentPage--; renderDetentionStock(); } });
     document.getElementById('det-next-page')?.addEventListener('click', () => { detCurrentPage++; renderDetentionStock(); });
 
+    // Omnichannel listeners
+    document.getElementById('omni-channel-filter')?.addEventListener('change', () => { omniCurrentPage = 1; renderOmniTxTable(); });
+    document.getElementById('omni-search')?.addEventListener('input', () => { omniCurrentPage = 1; renderOmniTxTable(); });
+    document.getElementById('omni-page-size')?.addEventListener('change', (e) => { omniPageSize = e.target.value === 'ALL' ? 'ALL' : (Number(e.target.value) || 10); omniCurrentPage = 1; renderOmniTxTable(); });
+    document.getElementById('omni-prev-page')?.addEventListener('click', () => { if (omniCurrentPage > 1) { omniCurrentPage--; renderOmniTxTable(); } });
+    document.getElementById('omni-next-page')?.addEventListener('click', () => { omniCurrentPage++; renderOmniTxTable(); });
+
+    // Diskon listeners
     document.getElementById('input-master-diskon')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (file) parseMasterDiskonFile(file);
@@ -2447,58 +2167,30 @@
     document.getElementById('disc-prev-page')?.addEventListener('click', () => { if (discCurrentPage > 1) { discCurrentPage--; renderCekDiskon(); } });
     document.getElementById('disc-next-page')?.addEventListener('click', () => { discCurrentPage++; renderCekDiskon(); });
     document.getElementById('btn-disc-pdf')?.addEventListener('click', () => {
-      if (!lastDiscFiltered.length) {
-        showToast('Tidak ada data produk diskon untuk diunduh.', false);
-        return;
-      }
-      if (!window.jspdf?.jsPDF) {
-        showToast('Library PDF belum siap. Pastikan koneksi internet aktif.', false);
-        return;
-      }
+      if (!lastDiscFiltered.length) { showToast('Tidak ada data produk diskon untuk diunduh.', false); return; }
+      if (!window.jspdf?.jsPDF) { showToast('Library PDF belum siap. Pastikan koneksi internet aktif.', false); return; }
       try {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
         const storeName = dsrMeta?.store?.full || DEFAULT_STORE.full;
         const nowStr = new Date().toLocaleString('id-ID');
         const totalQty = lastDiscFiltered.reduce((s, x) => s + (x.qty || 0), 0);
-
         doc.setFontSize(14);
         doc.text('Daftar Produk Toko Terkena Diskon', 40, 40);
         doc.setFontSize(9);
         doc.setTextColor(100);
         doc.text(`${storeName} | Sumber Master: ${discState?.fileName || '-'} | Dicetak: ${nowStr}`, 40, 56);
         doc.text(`Total Produk: ${num(lastDiscFiltered.length)} SKU | Total Qty Stok: ${num(totalQty)} pcs`, 40, 70);
-
         const fmtPct = (v) => v > 0 ? `${Number(v).toFixed(v % 1 === 0 ? 0 : 1)}%` : '—';
-        const bodyRows = lastDiscFiltered.map((x, i) => [
-          i + 1,
-          x.sku || '-',
-          x.gen || '-',
-          x.name || '-',
-          x.bins || '-',
-          x.basePrice > 0 ? rp(x.basePrice) : '—',
-          x.discPct > 0 ? fmtPct(x.discPct) : (x.discInfo || '—'),
-          x.discPrice > 0 ? rp(x.discPrice) : '—',
-          `${num(x.qty)} pcs`
-        ]);
-
         doc.autoTable({
           startY: 84,
           head: [['#', 'SKU', 'Generic', 'Nama Produk', 'Bin', 'Harga Normal', 'Diskon', 'Harga Diskon', 'Qty']],
-          body: bodyRows,
+          body: lastDiscFiltered.map((x, i) => [i + 1, x.sku || '-', x.gen || '-', x.name || '-', x.bins || '-', x.basePrice > 0 ? rp(x.basePrice) : '—', x.discPct > 0 ? fmtPct(x.discPct) : (x.discInfo || '—'), x.discPrice > 0 ? rp(x.discPrice) : '—', `${num(x.qty)} pcs`]),
           styles: { fontSize: 8, cellPadding: 5 },
-          headStyles: { fillColor: [234, 88, 12], textColor: 255, fontStyle: 'bold' },
-          columnStyles: {
-            0: { halign: 'center', cellWidth: 28 },
-            5: { halign: 'right' },
-            6: { halign: 'center' },
-            7: { halign: 'right' },
-            8: { halign: 'right' }
-          }
+          headStyles: { fillColor: [28, 78, 108], textColor: 255, fontStyle: 'bold' },
+          columnStyles: { 0: { halign: 'center', cellWidth: 28 }, 5: { halign: 'right' }, 6: { halign: 'center' }, 7: { halign: 'right' }, 8: { halign: 'right' } }
         });
-
-        const fileDate = new Date().toISOString().slice(0, 10);
-        doc.save(`Produk_Diskon_${fileDate}.pdf`);
+        doc.save(`Produk_Diskon_${new Date().toISOString().slice(0, 10)}.pdf`);
         showToast('PDF daftar produk diskon berhasil diunduh.');
       } catch (err) {
         console.error(err);
@@ -2506,7 +2198,6 @@
       }
     });
 
-    // Pulihkan halaman terakhir jika browser sempat reload
     try {
       const lastPage = sessionStorage.getItem('eiger_last_page');
       if (lastPage && pageMeta[lastPage]) openPage(lastPage);
